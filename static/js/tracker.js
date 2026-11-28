@@ -1,5 +1,5 @@
 /**
- * ScholarFinder Application Tracker Logic
+ * ScholarFinder India Application Tracker Logic
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -29,14 +29,13 @@ function renderTracker() {
   if (!tracked || tracked.length === 0) {
     if (emptyNotice) emptyNotice.classList.remove("hidden");
     if (kanbanBoard) kanbanBoard.classList.add("hidden");
-    updateStats([], 0, 0, 0);
+    updateStats(0, 0, 0, 0);
     return;
   }
 
   if (emptyNotice) emptyNotice.classList.add("hidden");
   if (kanbanBoard) kanbanBoard.classList.remove("hidden");
 
-  // Buckets
   const savedCol = document.getElementById("col-saved");
   const inProgressCol = document.getElementById("col-in-progress");
   const submittedCol = document.getElementById("col-submitted");
@@ -59,7 +58,10 @@ function renderTracker() {
     // Parse approximate numeric value from amount_display if available
     const valMatch = (item.amount_display || "").replace(/[^0-9]/g, "");
     if (valMatch) {
-      totalPotentialValue += parseInt(valMatch, 10);
+      const parsedVal = parseInt(valMatch, 10);
+      if (parsedVal < 100000000) {
+        totalPotentialValue += parsedVal;
+      }
     }
 
     const cardHtml = createTrackerCard(item);
@@ -79,7 +81,6 @@ function renderTracker() {
     }
   });
 
-  // Update counts
   document.getElementById("col-count-saved").textContent = countSaved;
   document.getElementById("col-count-in-progress").textContent = countInProgress;
   document.getElementById("col-count-submitted").textContent = countSubmitted;
@@ -96,7 +97,6 @@ function createTrackerCard(item) {
   return `
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition space-y-3" id="card-${item.id}">
       
-      <!-- Top info -->
       <div>
         <div class="flex items-start justify-between gap-2">
           <h4 class="text-sm font-bold text-slate-900 leading-snug">
@@ -108,22 +108,20 @@ function createTrackerCard(item) {
         </div>
 
         <div class="mt-1 flex items-center justify-between text-xs">
-          <span class="font-bold text-emerald-700">${item.amount_display || 'Verified Award'}</span>
+          <span class="font-bold text-emerald-800">${item.amount_display || 'Verified Indian Grant'}</span>
           <span class="text-slate-500 font-medium">Due: ${item.deadline || 'Ongoing'}</span>
         </div>
       </div>
 
-      <!-- Notes display / edit -->
       <div class="pt-2 border-t border-slate-100">
         <textarea 
-          placeholder="Personal notes (essay draft link, rec letter contact)..." 
+          placeholder="Personal notes (Application ID, Tehsildar certificate, Bonafide status)..." 
           rows="2" 
           class="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2 focus:bg-white focus:ring-1 focus:ring-blue-500 focus:outline-none resize-none"
           onchange="updateItemNote('${item.id}', this.value)"
         >${item.notes || ''}</textarea>
       </div>
 
-      <!-- Status transition dropdown -->
       <div class="pt-1 flex items-center justify-between text-xs">
         <span class="text-[11px] text-slate-400 font-semibold uppercase">Status:</span>
         <select 
@@ -133,7 +131,7 @@ function createTrackerCard(item) {
           <option value="saved" ${status === 'saved' ? 'selected' : ''}>Saved</option>
           <option value="in_progress" ${status === 'in_progress' ? 'selected' : ''}>In Progress</option>
           <option value="submitted" ${status === 'submitted' ? 'selected' : ''}>Submitted</option>
-          <option value="awarded" ${status === 'awarded' ? 'selected' : ''}>Awarded</option>
+          <option value="awarded" ${status === 'awarded' ? 'selected' : ''}>Awarded / DBT</option>
         </select>
       </div>
 
@@ -178,12 +176,18 @@ function updateStats(total, inProg, sub, totalVal) {
   if (totalEl) totalEl.textContent = total;
   if (inProgEl) inProgEl.textContent = inProg;
   if (subEl) subEl.textContent = sub;
-  if (valEl) valEl.textContent = `$${totalVal.toLocaleString()}`;
+  
+  if (valEl) {
+    if (totalVal >= 10000000) {
+      valEl.textContent = `₹${(totalVal / 10000000).toFixed(2)} Cr`;
+    } else if (totalVal >= 100000) {
+      valEl.textContent = `₹${(totalVal / 100000).toFixed(2)} Lakhs`;
+    } else {
+      valEl.textContent = `₹${totalVal.toLocaleString()}`;
+    }
+  }
 }
 
-// -------------------------------------------------------------
-// Export CSV & Calendar (.ics)
-// -------------------------------------------------------------
 function exportTrackerCSV() {
   const tracked = getTracked();
   if (tracked.length === 0) {
@@ -192,7 +196,7 @@ function exportTrackerCSV() {
   }
 
   let csvContent = "data:text/csv;charset=utf-8,";
-  csvContent += "ID,Title,Award,Deadline,Status,Notes\n";
+  csvContent += "ID,Title,Award_INR,Deadline,Status,Notes\n";
 
   tracked.forEach(item => {
     const row = [
@@ -209,7 +213,7 @@ function exportTrackerCSV() {
   const encodedUri = encodeURI(csvContent);
   const link = document.createElement("a");
   link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `scholarfinder_my_tracker_${new Date().toISOString().slice(0, 10)}.csv`);
+  link.setAttribute("download", `scholarfinder_india_tracker_${new Date().toISOString().slice(0, 10)}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -225,7 +229,7 @@ function downloadICSCalendar() {
   let icsLines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//ScholarFinder//Scholarship Deadlines//EN",
+    "PRODID:-//ScholarFinder India//Indian Scholarship Deadlines//EN",
     "CALSCALE:GREGORIAN"
   ];
 
@@ -234,7 +238,7 @@ function downloadICSCalendar() {
     const cleanDate = item.deadline.replace(/-/g, "");
     icsLines.push("BEGIN:VEVENT");
     icsLines.push(`SUMMARY:Scholarship Deadline: ${item.title}`);
-    icsLines.push(`DESCRIPTION:ScholarFinder Application Deadline for ${item.title} (${item.amount_display})`);
+    icsLines.push(`DESCRIPTION:ScholarFinder India deadline for ${item.title} (${item.amount_display})`);
     icsLines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
     icsLines.push(`DTEND;VALUE=DATE:${cleanDate}`);
     icsLines.push(`STATUS:CONFIRMED`);
@@ -246,7 +250,7 @@ function downloadICSCalendar() {
   const icsData = "data:text/calendar;charset=utf8," + encodeURIComponent(icsLines.join("\r\n"));
   const link = document.createElement("a");
   link.setAttribute("href", icsData);
-  link.setAttribute("download", "scholarship_deadlines.ics");
+  link.setAttribute("download", "indian_scholarship_deadlines.ics");
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

@@ -1,85 +1,85 @@
 {% extends "base.html" %}
 
-{% block title %}Institutional Partnerships & Revenue Model – ScholarFinder{% endblock %}
+{% block title %}Institutional & CSR Partnerships – ScholarFinder India{% endblock %}
 
 {% block content %}
 <div class="space-y-16 py-12">
   
   <!-- Hero Section -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-    <div class="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full">
+    <div class="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-900 text-xs font-bold px-3 py-1 rounded-full border border-indigo-200">
       <i data-lucide="building" class="w-3.5 h-3.5 text-indigo-600"></i>
-      <span>Sustainable Social Enterprise Business Model</span>
+      <span>Companies Act 2013 (Section 135) & University Model</span>
     </div>
 
     <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
-      Empowering Donors and Universities While Keeping Discovery <span class="text-blue-600">100% Free for Students</span>.
+      Empowering Corporate CSR & Indian Universities While Keeping Discovery <span class="text-blue-600">100% Free for Students</span>.
     </h1>
 
     <p class="text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-      Predatory paywalls and data brokers harm students. ScholarFinder is sustained exclusively through institutional partnerships with universities, corporate foundations, and philanthropic trusts who sponsor high-yield talent outreach.
+      In India, millions of deserving students struggle to afford college fees while corporate CSR foundations and private universities struggle with low application completion and mismatched applicant funnels. ScholarFinder bridges this gap sustainably.
     </p>
 
     <div class="pt-2 flex items-center justify-center space-x-4">
       <a href="#inquire" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-lg shadow-blue-500/25 transition">
-        Become an Institutional Partner
+        Partner With ScholarFinder India
       </a>
       <a href="{{ url_for('partner_portal') }}" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-5 py-3 rounded-xl border border-slate-300 shadow-sm transition">
-        Explore Partner Portal Demo &rarr;
+        Institutional Portal Demo &rarr;
       </a>
     </div>
   </section>
 
-  <!-- The Two-Sided Value Equation -->
+  <!-- The Two-Sided Value Equation in India -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
       
-      <!-- For Students -->
+      <!-- For Indian Students -->
       <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-          <i data-lucide="users" class="w-6 h-6"></i>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+          ₹0
         </div>
-        <h2 class="text-2xl font-bold text-slate-900">For Students: Free Forever</h2>
+        <h2 class="text-2xl font-bold text-slate-900">For Indian Students: 100% Free Forever</h2>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Students never pay a subscription fee, application surcharge, or premium search tax. We protect student privacy by never selling individually identifiable data.
+          Students never pay an application surcharge, consultation fee, or subscription. We protect privacy and never sell student contact numbers or coaching leads.
         </p>
         <ul class="space-y-2 text-xs text-slate-700">
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
-            <span>Unrestricted access to all 36+ verified scholarship databases</span>
+            <span>Unrestricted access to all Central NSP, State DBT, and CSR grants</span>
           </li>
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
-            <span>Instant smart matching engine with scoring explanations</span>
+            <span>Intelligent Class 10/12 board percentage and domicile matching</span>
           </li>
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
-            <span>Local deadline tracking with zero advertising spam</span>
+            <span>Live auto-update engine monitoring upcoming national schemes</span>
           </li>
         </ul>
       </div>
 
-      <!-- For Institutions -->
+      <!-- For Indian Universities & CSR Donors -->
       <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
         <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
           <i data-lucide="landmark" class="w-6 h-6"></i>
         </div>
-        <h2 class="text-2xl font-bold text-slate-900">For Institutions: High-Yield Pipeline</h2>
+        <h2 class="text-2xl font-bold text-slate-900">For CSR Foundations & Universities</h2>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Scholarship providers often face low completion rates and applicant mismatch. We provide targeted outreach and verified applicant pipelines.
+          Corporates fulfilling Schedule VII CSR obligations and universities seeking meritorious diverse talent connect directly with verified candidates.
         </p>
         <ul class="space-y-2 text-xs text-slate-700">
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
-            <span>Reach eligible candidates matched to your specific GPA & major cutoffs</span>
+            <span>Compliant with MCA CSR Section 135 impact reporting</span>
           </li>
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
-            <span>FERPA-compliant anonymized talent pool analytics</span>
+            <span>Targeted candidate outreach filtered by board marks and state domicile</span>
           </li>
           <li class="flex items-center space-x-2">
             <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
-            <span>Verified partner trust badge and featured visibility</span>
+            <span>Verified partner trust badge and priority placement in Match Wizard</span>
           </li>
         </ul>
       </div>
@@ -87,26 +87,26 @@
     </div>
   </section>
 
-  <!-- Partnership Tiers (Revenue Model) -->
+  <!-- Indian Partnership Tiers -->
   <section id="tiers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
     <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Institutional Partnership Tiers</h2>
-      <p class="text-xs text-slate-500 mt-1">Flexible programs designed for non-profit foundations, corporate social responsibility, and major universities.</p>
+      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Institutional & CSR Partnership Packages</h2>
+      <p class="text-xs text-slate-500 mt-1">Structured for Indian corporate CSR boards, university admission committees, and family trusts.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       
-      <!-- Tier 1: Verified Partner -->
+      <!-- Tier 1: CSR Verified Partner -->
       <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between space-y-6">
         <div>
           <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Tier 1</span>
-          <h3 class="text-xl font-bold text-slate-900 mt-1">Verified Partner</h3>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">CSR Verified Partner</h3>
           <div class="mt-4 flex items-baseline">
-            <span class="text-3xl font-extrabold text-slate-900">$2,500</span>
+            <span class="text-3xl font-extrabold text-slate-900">₹1,50,000</span>
             <span class="text-xs text-slate-500 ml-1.5 font-medium">/ year</span>
           </div>
           <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-            Ideal for regional foundations and independent trusts looking to authenticate their listings and boost genuine completions.
+            Ideal for Indian educational trusts, regional NGO foundations, and CSR projects verifying grants and boosting completion rates.
           </p>
 
           <ul class="mt-6 space-y-2.5 text-xs text-slate-700">
@@ -116,7 +116,7 @@
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
-              <span>Direct application portal redirection</span>
+              <span>Direct application portal routing</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
@@ -140,29 +140,29 @@
           <span class="text-xs uppercase font-bold text-blue-300 tracking-wider">Tier 2</span>
           <h3 class="text-xl font-bold text-white mt-1">Talent Pipeline Sponsor</h3>
           <div class="mt-4 flex items-baseline">
-            <span class="text-3xl font-extrabold text-white">$10,000</span>
+            <span class="text-3xl font-extrabold text-white">₹5,00,000</span>
             <span class="text-xs text-blue-200 ml-1.5 font-medium">/ year</span>
           </div>
           <p class="text-xs text-blue-100 mt-3 leading-relaxed">
-            For corporate diversity programs, tech giants, and healthcare systems wanting to cultivate specialized future talent pools.
+            For top private universities, tech companies, and banking CSR arms looking to sponsor high-intent STEM and professional degree applicants.
           </p>
 
           <ul class="mt-6 space-y-2.5 text-xs text-blue-100">
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
-              <span>Everything in Verified Partner</span>
+              <span>Everything in Tier 1</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
-              <span>Priority Placement in Match Wizard results</span>
+              <span>Priority Match Wizard ranking for target degrees</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
-              <span>Advanced demographic & major candidate analytics</span>
+              <span>Targeted state domicile candidate outreach</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
-              <span>Dedicated Partner Portal Dashboard</span>
+              <span>Dedicated Partner Operations Center access</span>
             </li>
           </ul>
         </div>
@@ -176,27 +176,27 @@
       <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between space-y-6">
         <div>
           <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Tier 3</span>
-          <h3 class="text-xl font-bold text-slate-900 mt-1">Custom Co-Design</h3>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">Custom Program Co-Design</h3>
           <div class="mt-4 flex items-baseline">
-            <span class="text-3xl font-extrabold text-slate-900">$25,000+</span>
+            <span class="text-3xl font-extrabold text-slate-900">₹15,00,000+</span>
             <span class="text-xs text-slate-500 ml-1.5 font-medium">/ program</span>
           </div>
           <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-            Turnkey creation of branded national or international scholarship competitions with criteria design and outreach execution.
+            End-to-end creation of branded national scholarship programs with selection tests, Aadhaar DBT disbursement tooling, and compliance documentation.
           </p>
 
           <ul class="mt-6 space-y-2.5 text-xs text-slate-700">
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
-              <span>Custom eligibility rules & essay guidelines</span>
+              <span>Custom eligibility and aptitude test design</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
-              <span>Targeted campus recruitment outreach</span>
+              <span>All-India school & college network distribution</span>
             </li>
             <li class="flex items-center space-x-2">
               <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
-              <span>Dedicated Account Manager & review toolkit</span>
+              <span>MCA Section 135 CSR Audit & Impact Certificate</span>
             </li>
           </ul>
         </div>
@@ -213,9 +213,9 @@
   <section id="inquire" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-6">
       <div class="text-center space-y-2">
-        <h2 class="text-2xl font-bold text-slate-900">Partner With ScholarFinder</h2>
+        <h2 class="text-2xl font-bold text-slate-900">Partner With ScholarFinder India</h2>
         <p class="text-xs text-slate-500">
-          Our team responds within 24 business hours to set up your partnership onboarding and dashboard.
+          Our institutional relations team will respond within 24 business hours to set up your onboarding.
         </p>
       </div>
 
@@ -223,56 +223,56 @@
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution / Foundation Name *</label>
-            <input type="text" id="p-institution" required placeholder="e.g. Stanford University, Gates Trust" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution / Corporate Name *</label>
+            <input type="text" id="p-institution" required placeholder="e.g. BITS Pilani, Mahindra CSR, Tata Trust" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Name *</label>
-            <input type="text" id="p-contact" required placeholder="e.g. Dr. Eleanor Vance" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Officer Name *</label>
+            <input type="text" id="p-contact" required placeholder="e.g. Dr. Rajesh Sharma" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Official Work Email *</label>
-            <input type="email" id="p-email" required placeholder="name@institution.edu" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Official Email Address *</label>
+            <input type="email" id="p-email" required placeholder="csr@company.com or admissions@univ.edu.in" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution Type</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Organization Category</label>
             <select id="p-type" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
-              <option value="University / College">University / College</option>
-              <option value="Corporate Foundation">Corporate Foundation / CSR</option>
-              <option value="Non-Profit / Charity">Non-Profit Foundation</option>
-              <option value="Private Donor Endowment">Private Donor Endowment</option>
+              <option value="Corporate CSR Foundation">Corporate CSR Foundation (Section 135)</option>
+              <option value="Private / Deemed University">Private / Deemed University</option>
+              <option value="State University / College">State University / Govt College</option>
+              <option value="Philanthropic Trust / NGO">Philanthropic Trust / Family Foundation</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Partnership Tier</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Partnership Package</label>
             <select id="p-tier" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
-              <option value="Tier 2: Talent Pipeline Sponsor ($10,000/yr)">Tier 2: Talent Pipeline Sponsor ($10,000/yr)</option>
-              <option value="Tier 1: Verified Partner ($2,500/yr)">Tier 1: Verified Partner ($2,500/yr)</option>
-              <option value="Tier 3: Custom Program Co-Design ($25,000+/yr)">Tier 3: Custom Program Co-Design ($25,000+/yr)</option>
+              <option value="Tier 2: Talent Pipeline Sponsor (₹5 Lakhs/yr)">Tier 2: Talent Pipeline Sponsor (₹5 Lakhs/yr)</option>
+              <option value="Tier 1: CSR Verified Partner (₹1.5 Lakhs/yr)">Tier 1: CSR Verified Partner (₹1.5 Lakhs/yr)</option>
+              <option value="Tier 3: Custom Program Co-Design (₹15 Lakhs+/yr)">Tier 3: Custom Program Co-Design (₹15 Lakhs+/yr)</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Annual Scholarship Budget</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Annual Scholarship Budget (INR)</label>
             <select id="p-budget" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
-              <option value="$10,000 - $50,000">$10,000 - $50,000</option>
-              <option value="$50,000 - $250,000">$50,000 - $250,000</option>
-              <option value="$250,000 - $1M+">$250,000 - $1,000,000+</option>
+              <option value="₹10 Lakhs - ₹50 Lakhs">₹10 Lakhs - ₹50 Lakhs</option>
+              <option value="₹50 Lakhs - ₹2 Crores">₹50 Lakhs - ₹2 Crores</option>
+              <option value="Above ₹2 Crores">Above ₹2 Crores</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Goals & Message (Optional)</label>
-          <textarea id="p-message" rows="3" placeholder="Tell us about the target student demographics, academic majors, or goals of your scholarship program..." class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Target States or Message</label>
+          <textarea id="p-message" rows="3" placeholder="Specify any target states (e.g. Maharashtra, Karnataka), focus disciplines (STEM, Medicine), or gender preferences..." class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
         </div>
 
         <div class="pt-2">
@@ -314,7 +314,7 @@ async function submitPartnerInquiry(e) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast("Thank you! Your partnership inquiry has been received.", "success");
+      showToast("Thank you! Your institutional inquiry has been received.", "success");
       document.getElementById("partner-inquiry-form").reset();
     } else {
       alert("Submission error: " + (data.error || "Please verify all fields"));

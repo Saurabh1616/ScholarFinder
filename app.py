@@ -1,7 +1,8 @@
 """
-ScholarFinder - Main Application & REST API
-Web platform matching students with scholarships based on eligibility, education, location, and deadlines.
-Sustained by institutional partnerships while keeping scholarship discovery 100% free for students.
+ScholarFinder India - Main Application & Live Sync REST API
+Free scholarship discovery and matching platform for Indian students.
+Supports Central Govt (NSP), State DBT Portals, and Corporate CSR Foundations.
+Sustained by institutional university and CSR compliance partnerships.
 """
 
 import os
@@ -20,6 +21,8 @@ from scholarfinder import (
     add_partner_inquiry,
     get_partner_inquiries,
     add_scholarship,
+    sync_latest_indian_scholarships,
+    get_last_sync_info,
     Scholarship,
     StudentProfile,
     ScholarshipMatcher,
@@ -30,20 +33,31 @@ from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# Initialize database on startup
+# Initialize database on startup with Indian schema and seed
 with app.app_context():
-    init_db()
+    init_db(force_reseed=True)
 
 
 # -------------------------------------------------------------
-# HELPER FUNCTIONS
+# INDIAN CURRENCY & STATS HELPERS
 # -------------------------------------------------------------
+
+def format_inr(amount: float) -> str:
+    """Formats numeric amount to Indian Rupee (INR) representation with Lakhs/Crores."""
+    if amount >= 10000000:
+        return f"₹{amount / 10000000:.2f} Crores"
+    elif amount >= 100000:
+        return f"₹{amount / 100000:.2f} Lakhs"
+    else:
+        return f"₹{amount:,.0f}"
+
 
 def calculate_stats():
     scholarships = get_all_scholarships()
     total_awards = len(scholarships)
     total_funding = sum(s.amount for s in scholarships)
     partners = len([s for s in scholarships if s.is_partner_sponsored])
+    upcoming_count = len([s for s in scholarships if s.is_upcoming])
     
     today = date.today()
     expiring_soon = 0
@@ -58,10 +72,11 @@ def calculate_stats():
     return {
         "total_scholarships": total_awards,
         "total_funding": total_funding,
-        "total_funding_formatted": f"${total_funding:,.0f}+",
-        "institutional_partners": max(partners, 14),
+        "total_funding_formatted": format_inr(total_funding),
+        "institutional_partners": max(partners, 18),
         "expiring_soon_count": expiring_soon,
-        "average_award": int(total_funding / total_awards) if total_awards else 0
+        "upcoming_count": upcoming_count,
+        "average_award_formatted": format_inr(total_funding / total_awards if total_awards else 0)
     }
 
 
@@ -74,7 +89,14 @@ def index():
     stats = calculate_stats()
     all_scholarships = [s.to_dict() for s in get_all_scholarships()]
     featured = [s for s in all_scholarships if s.get("featured")][:6]
-    return render_template("index.html", stats=stats, featured=featured, scholarships=all_scholarships)
+    sync_info = get_last_sync_info()
+    return render_template(
+        "index.html",
+        stats=stats,
+        featured=featured,
+        scholarships=all_scholarships,
+        sync_info=sync_info
+    )
 
 
 @app.route("/match")
@@ -88,7 +110,6 @@ def scholarship_detail(scholarship_id):
     if not sch:
         abort(404, description="Scholarship not found")
     
-    # Related scholarships (matching similar major or level)
     all_schs = get_all_scholarships()
     related = [
         s.to_dict() for s in all_schs 
@@ -117,7 +138,14 @@ def partner_portal():
     stats = calculate_stats()
     inquiries = get_partner_inquiries()
     scholarships = [s.to_dict() for s in get_all_scholarships() if s.is_partner_sponsored]
-    return render_template("partner_portal.html", stats=stats, inquiries=inquiries, partner_scholarships=scholarships)
+    sync_info = get_last_sync_info()
+    return render_template(
+        "partner_portal.html",
+        stats=stats,
+        inquiries=inquiries,
+        partner_scholarships=scholarships,
+        sync_info=sync_info
+    )
 
 
 @app.route("/about")
@@ -133,66 +161,63 @@ def about_page():
 @app.route("/api/scholarships", methods=["GET"])
 def api_get_scholarships():
     """
-    Search and filter scholarships:
-    ?q=query&education_level=...&major=...&min_gpa=...&renewable=...&need=...&location=...&sort=...
+    Search and filter Indian scholarships with parameters:
+    q, education_level, major, state_domicile, portal_type, min_percentage, max_income, upcoming
     """
     scholarships = get_all_scholarships()
     
     query = request.args.get("q", "").strip().lower()
     edu_level = request.args.get("education_level", "").strip()
     major = request.args.get("major", "").strip().lower()
-    min_amount = float(request.args.get("min_amount", 0))
-    renewable_str = request.args.get("renewable", "").strip().lower()
-    need_filter = request.args.get("need", "").strip().lower()
-    location_filter = request.args.get("location", "").strip().lower()
+    domicile = request.args.get("state_domicile", "").strip().lower()
+    portal_type = request.args.get("portal_type", "").strip()
+    social_cat = request.args.get("social_category", "").strip().lower()
+    upcoming_only = request.args.get("upcoming_only", "").strip().lower() == "true"
     partner_only = request.args.get("partner_only", "").strip().lower() == "true"
-    sort_by = request.args.get("sort", "featured")  # "featured", "amount_desc", "deadline_asc", "title_asc"
+    sort_by = request.args.get("sort", "featured")
 
     filtered = []
     for s in scholarships:
-        # Keyword search
+        # Search query
         if query:
-            searchable = f"{s.title} {s.provider} {s.description} {' '.join(s.tags)} {' '.join(s.majors)} {' '.join(s.demographics)}".lower()
+            searchable = f"{s.title} {s.provider} {s.description} {' '.join(s.tags)} {' '.join(s.majors)} {' '.join(s.locations)} {s.portal_type}".lower()
             if query not in searchable:
                 continue
 
         # Education level
         if edu_level and edu_level != "All":
             norm_edus = [e.lower() for e in s.education_levels]
-            if "all" not in norm_edus and "all levels" not in norm_edus and edu_level.lower() not in norm_edus:
-                # partial matching
-                if not any(edu_level.lower() in e for e in norm_edus):
-                    continue
+            if "all" not in norm_edus and not any(edu_level.lower() in e for e in norm_edus):
+                continue
 
-        # Major
+        # Major / Stream
         if major and major != "all":
             norm_majors = [m.lower() for m in s.majors]
-            if "all majors" not in norm_majors and major not in norm_majors:
-                if not any(major in m for m in norm_majors):
-                    continue
+            if "all streams" not in norm_majors and not any(major in m for m in norm_majors):
+                continue
 
-        # Min amount
-        if min_amount > 0 and s.amount < min_amount:
-            continue
-
-        # Renewable
-        if renewable_str == "true" and not s.renewable:
-            continue
-
-        # Need
-        if need_filter == "required" and s.financial_need != "Required":
-            continue
-        elif need_filter == "none" and s.financial_need == "Required":
-            continue
-
-        # Location
-        if location_filter and location_filter != "all":
+        # State Domicile
+        if domicile and domicile != "all india" and domicile != "all":
             norm_locs = [l.lower() for l in s.locations]
-            if "any" not in norm_locs and location_filter not in norm_locs:
-                if not any(location_filter in l for l in norm_locs):
-                    continue
+            if "all india" not in norm_locs and not any(domicile in l for l in norm_locs):
+                continue
 
-        # Partner only
+        # Portal Type (Central / State / CSR / Trust)
+        if portal_type and portal_type != "All":
+            if portal_type.lower() not in s.portal_type.lower():
+                continue
+
+        # Social Category
+        if social_cat and social_cat != "all":
+            norm_cats = [c.lower() for c in s.social_categories]
+            if "all categories" not in norm_cats and social_cat not in norm_cats:
+                continue
+
+        # Upcoming Only
+        if upcoming_only and not s.is_upcoming:
+            continue
+
+        # Partner Only
         if partner_only and not s.is_partner_sponsored:
             continue
 
@@ -205,8 +230,8 @@ def api_get_scholarships():
         filtered.sort(key=lambda s: s.deadline)
     elif sort_by == "title_asc":
         filtered.sort(key=lambda s: s.title.lower())
-    else:  # featured / default
-        filtered.sort(key=lambda s: (-int(s.featured), -int(s.is_partner_sponsored), -s.amount))
+    else:
+        filtered.sort(key=lambda s: (-int(s.featured), -int(s.is_upcoming), -s.amount))
 
     return jsonify({
         "success": True,
@@ -225,23 +250,6 @@ def api_get_scholarship_by_id(scholarship_id):
 
 @app.route("/api/match", methods=["POST"])
 def api_match_student():
-    """
-    Accepts student profile JSON:
-    {
-        "education_level": "Undergraduate",
-        "major": "Computer Science",
-        "gpa": 3.7,
-        "country": "United States",
-        "state": "California",
-        "citizenship": "US Citizen",
-        "financial_need": true,
-        "first_generation": true,
-        "demographics": ["Women in STEM"],
-        "min_award_target": 5000,
-        "eligible_only": true,
-        "sort_by": "score"
-    }
-    """
     data = request.get_json() or {}
     student = StudentProfile.from_dict(data)
     
@@ -259,7 +267,6 @@ def api_match_student():
         sort_by=sort_by
     )
 
-    # Calculate summary metrics for the student match
     total_potential_aid = sum(m.scholarship.amount for m in matches if m.is_eligible)
     top_matches_count = len([m for m in matches if m.match_score >= 80])
 
@@ -269,8 +276,31 @@ def api_match_student():
         "eligible_count": len([m for m in matches if m.is_eligible]),
         "top_matches_count": top_matches_count,
         "total_potential_funding": total_potential_aid,
-        "total_potential_funding_formatted": f"${total_potential_aid:,.0f}",
+        "total_potential_funding_formatted": format_inr(total_potential_aid),
         "matches": [m.to_dict() for m in matches]
+    })
+
+
+@app.route("/api/sync/scholarships", methods=["POST"])
+def api_sync_scholarships():
+    """
+    Live sync endpoint: triggers auto-update of new and upcoming scholarships
+    from Central Government (NSP), State Portals, and Corporate CSR registries.
+    """
+    try:
+        result = sync_latest_indian_scholarships()
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/sync/status", methods=["GET"])
+def api_sync_status():
+    """Returns the latest sync details and live registry status."""
+    return jsonify({
+        "success": True,
+        "sync_info": get_last_sync_info(),
+        "total_active_scholarships": len(get_all_scholarships())
     })
 
 
@@ -281,10 +311,6 @@ def api_get_stats():
 
 @app.route("/api/partners/inquire", methods=["POST"])
 def api_partner_inquire():
-    """
-    Handles Institutional Partnership leads:
-    universities, corporate donors, scholarship funds.
-    """
     data = request.get_json() or {}
     
     institution_name = data.get("institution_name", "").strip()
@@ -301,9 +327,10 @@ def api_partner_inquire():
         institution_name=institution_name,
         contact_name=contact_name,
         contact_email=contact_email,
-        institution_type=data.get("institution_type", "University"),
-        partnership_tier=data.get("partnership_tier", "Verified Partner"),
-        estimated_scholarship_budget=data.get("estimated_scholarship_budget", "$10,000 - $50,000"),
+        institution_type=data.get("institution_type", "Private University"),
+        partnership_tier=data.get("partnership_tier", "CSR Verified Partner (₹1.5 Lakhs/yr)"),
+        estimated_scholarship_budget=data.get("estimated_scholarship_budget", "₹10 Lakhs - ₹50 Lakhs"),
+        state_location=data.get("state_location", "All India"),
         message=data.get("message", "")
     )
 
@@ -311,21 +338,18 @@ def api_partner_inquire():
 
     return jsonify({
         "success": True,
-        "message": "Partnership inquiry successfully submitted. Our team will contact you within 24 hours.",
+        "message": "Partnership inquiry submitted successfully. Our institutional relations team will contact you within 24 hours.",
         "inquiry_id": inquiry_id
     }), 201
 
 
 @app.route("/api/partners/scholarships", methods=["POST"])
 def api_partner_submit_scholarship():
-    """
-    Allow institutional partners to submit or sponsor a new scholarship listing.
-    """
     data = request.get_json() or {}
     title = data.get("title", "").strip()
     provider = data.get("provider", "").strip()
-    amount = float(data.get("amount", 1000))
-    deadline = data.get("deadline", "2027-06-30")
+    amount = float(data.get("amount", 25000))
+    deadline = data.get("deadline", "2027-04-30")
 
     if not title or not provider:
         return jsonify({"success": False, "error": "Title and provider are required"}), 400
@@ -339,40 +363,40 @@ def api_partner_submit_scholarship():
         title=title,
         provider=provider,
         amount=amount,
-        amount_display=data.get("amount_display", f"${amount:,.0f}"),
-        renewable=bool(data.get("renewable", False)),
+        amount_display=data.get("amount_display", format_inr(amount)),
+        renewable=bool(data.get("renewable", True)),
         deadline=deadline,
-        education_levels=data.get("education_levels", ["Undergraduate"]),
-        majors=data.get("majors", ["All Majors"]),
-        min_gpa=float(data.get("min_gpa", 0.0)),
-        locations=data.get("locations", ["Any"]),
-        citizenship_requirements=data.get("citizenship_requirements", ["Any"]),
-        financial_need=data.get("financial_need", "Not Required"),
-        demographics=data.get("demographics", ["General"]),
+        education_levels=data.get("education_levels", ["Undergraduate (B.Tech / MBBS / B.Sc / B.Com / BA)"]),
+        majors=data.get("majors", ["All Streams"]),
+        min_percentage=float(data.get("min_percentage", 60.0)),
+        max_annual_income=float(data.get("max_annual_income", 600000.0)),
+        locations=data.get("locations", ["All India"]),
+        social_categories=data.get("social_categories", ["All Categories"]),
+        gender_preference=data.get("gender_preference", "All"),
+        portal_type=data.get("portal_type", "Corporate CSR"),
+        financial_need=data.get("financial_need", "Considered"),
         description=data.get("description", ""),
-        requirements=data.get("requirements", ["Application Form", "Transcripts"]),
-        application_url=data.get("application_url", "https://scholarfinder.org"),
+        requirements=data.get("requirements", ["Marksheet", "Admission Proof", "Income Certificate"]),
+        application_url=data.get("application_url", "https://scholarfinder.in"),
         verified=True,
         is_partner_sponsored=True,
         partner_name=provider,
         featured=bool(data.get("featured", False)),
-        tags=data.get("tags", ["Partner Sponsored"])
+        is_upcoming=bool(data.get("is_upcoming", True)),
+        tags=data.get("tags", ["Corporate CSR", "Verified Partner"])
     )
 
     add_scholarship(sch)
 
     return jsonify({
         "success": True,
-        "message": "Partner scholarship listing created successfully.",
+        "message": "Scholarship opportunity registered successfully.",
         "scholarship": sch.to_dict()
     }), 201
 
 
 @app.route("/api/export/scholarships", methods=["GET"])
 def api_export_scholarships():
-    """
-    Export current catalog as CSV or JSON for students / advisors.
-    """
     fmt = request.args.get("format", "json").lower()
     scholarships = get_all_scholarships()
 
@@ -380,18 +404,19 @@ def api_export_scholarships():
         output = io.StringIO()
         writer = csv.writer(output)
         writer.writerow([
-            "ID", "Title", "Provider", "Amount", "Display Amount", "Renewable",
-            "Deadline", "Min GPA", "Education Levels", "Majors", "Financial Need",
-            "Partner Sponsored", "Application URL"
+            "ID", "Title", "Provider", "Amount (INR)", "Display Amount", "Renewable",
+            "Deadline", "Min Percentage", "Max Family Income (INR)", "Portal Type",
+            "Domicile / Locations", "Education Levels", "Majors", "Application URL"
         ])
         for s in scholarships:
             writer.writerow([
                 s.id, s.title, s.provider, s.amount, s.amount_display, s.renewable,
-                s.deadline, s.min_gpa, "; ".join(s.education_levels), "; ".join(s.majors),
-                s.financial_need, s.is_partner_sponsored, s.application_url
+                s.deadline, s.min_percentage, s.max_annual_income, s.portal_type,
+                "; ".join(s.locations), "; ".join(s.education_levels), "; ".join(s.majors),
+                s.application_url
             ])
         response = make_response(output.getvalue())
-        response.headers["Content-Disposition"] = "attachment; filename=scholarfinder_catalog.csv"
+        response.headers["Content-Disposition"] = "attachment; filename=scholarfinder_india_catalog.csv"
         response.headers["Content-Type"] = "text/csv; charset=utf-8"
         return response
 
@@ -402,14 +427,11 @@ def api_export_scholarships():
 def api_health():
     return jsonify({
         "status": "healthy",
-        "service": "ScholarFinder",
+        "service": "ScholarFinder India",
+        "currency": "INR (₹)",
         "timestamp": datetime.now(timezone.utc).isoformat()
     })
 
-
-# -------------------------------------------------------------
-# ERROR HANDLERS
-# -------------------------------------------------------------
 
 @app.errorhandler(404)
 def not_found_error(error):

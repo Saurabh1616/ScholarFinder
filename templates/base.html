@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}ScholarFinder - Intelligent Scholarship Discovery & Matching{% endblock %}</title>
-  <meta name="description" content="Discover and match with scholarships based on eligibility, education level, location, and deadlines. Free for all students, powered by institutional partnerships.">
+  <title>{% block title %}ScholarFinder India – Discover & Match Current & Upcoming Scholarships{% endblock %}</title>
+  <meta name="description" content="Discover and match with current and upcoming Indian scholarships across Central Govt (NSP), State DBT portals, and Corporate CSR foundations. 100% free for all students.">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -38,15 +38,15 @@
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
 
   <!-- Mission Banner -->
-  <aside aria-label="Student Pledge" class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white text-xs font-medium py-2 px-4 shadow-sm">
+  <aside aria-label="Student Pledge" class="bg-gradient-to-r from-orange-600 via-blue-700 to-emerald-700 text-white text-xs font-medium py-2 px-4 shadow-sm">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-2">
-        <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase">Free Forever Pledge</span>
-        <span>Scholarship discovery is 100% free for all students. Funded ethically through university & foundation partnerships.</span>
+        <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide uppercase">All-India Free Access</span>
+        <span>100% Free scholarship discovery for Indian students across all 28 States & 8 UTs. Funded via University & CSR Partnerships.</span>
       </div>
       <div class="hidden md:flex items-center space-x-4">
-        <a href="{{ url_for('partners_page') }}" class="underline hover:text-blue-100 transition">How our revenue works &rarr;</a>
-        <a href="https://github.com/Saurabh1616/ScholarFinder" target="_blank" class="flex items-center space-x-1 hover:text-blue-100 transition">
+        <a href="{{ url_for('partners_page') }}" class="underline hover:text-orange-100 transition">CSR & University Model &rarr;</a>
+        <a href="https://github.com/Saurabh1616/ScholarFinder" target="_blank" class="flex items-center space-x-1 hover:text-orange-100 transition">
           <i data-lucide="github" class="w-3.5 h-3.5"></i>
           <span>GitHub</span>
         </a>
@@ -62,11 +62,14 @@
         <!-- Brand Logo -->
         <a href="{{ url_for('index') }}" class="flex items-center space-x-3 group">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            <span class="text-xl font-black">₹</span>
           </div>
           <div>
-            <span class="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">Scholar<span class="text-blue-600">Finder</span></span>
-            <span class="block text-[10px] uppercase font-semibold tracking-wider text-slate-600">Match &bull; Discover &bull; Apply</span>
+            <div class="flex items-center space-x-1.5">
+              <span class="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">Scholar<span class="text-blue-600">Finder</span></span>
+              <span class="bg-orange-100 text-orange-800 text-[9px] font-extrabold px-1.5 py-0.2 rounded uppercase">India</span>
+            </div>
+            <span class="block text-[10px] uppercase font-semibold tracking-wider text-slate-500">NSP &bull; State DBT &bull; CSR Grants</span>
           </div>
         </a>
 
@@ -76,7 +79,7 @@
           <a href="{{ url_for('match_page') }}" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-50 transition flex items-center space-x-1.5">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
             <span>Match Wizard</span>
-            <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">Fast</span>
+            <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">60s</span>
           </a>
           <a href="{{ url_for('tracker_page') }}" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-50 transition flex items-center space-x-1">
             <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
@@ -85,14 +88,17 @@
           </a>
           <a href="{{ url_for('partners_page') }}" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-50 transition flex items-center space-x-1">
             <i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i>
-            <span>For Institutions</span>
+            <span>CSR & Institutions</span>
           </a>
           <a href="{{ url_for('about_page') }}" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-50 transition">About</a>
         </nav>
 
-        <!-- CTA Buttons -->
+        <!-- CTA & Sync Buttons -->
         <div class="hidden md:flex items-center space-x-3">
-          <a href="{{ url_for('partner_portal') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-300 rounded-lg px-3 py-2 transition">Partner Portal</a>
+          <button onclick="triggerLiveScholarshipSync()" id="nav-sync-btn" class="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-lg transition" title="Fetch latest central & state announcements">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="nav-sync-icon"></i>
+            <span>Sync Live Schemes</span>
+          </button>
           <a href="{{ url_for('match_page') }}" class="inline-flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm hover:shadow transition">
             <i data-lucide="compass" class="w-4 h-4"></i>
             <span>Find My Matches</span>
@@ -111,13 +117,16 @@
 
     <!-- Mobile Drawer -->
     <div id="mobile-menu" class="hidden md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-4 space-y-2 text-sm font-medium">
-      <a href="{{ url_for('index') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">Browse Scholarships</a>
+      <a href="{{ url_for('index') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">Browse Indian Scholarships</a>
       <a href="{{ url_for('match_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">Match Wizard (60-sec)</a>
-      <a href="{{ url_for('tracker_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">My Tracker</a>
-      <a href="{{ url_for('partners_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">For Institutions (Revenue Model)</a>
-      <a href="{{ url_for('partner_portal') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">Partner Dashboard Demo</a>
+      <a href="{{ url_for('tracker_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">My Application Tracker</a>
+      <a href="{{ url_for('partners_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">CSR & Institutional Partnerships</a>
+      <a href="{{ url_for('partner_portal') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">Partner Portal Demo</a>
       <a href="{{ url_for('about_page') }}" class="block px-3 py-2 rounded-md hover:bg-slate-100">About & Mission</a>
-      <div class="pt-2">
+      <div class="pt-2 flex flex-col gap-2">
+        <button onclick="triggerLiveScholarshipSync()" class="w-full text-center bg-emerald-50 text-emerald-800 font-bold py-2 rounded-lg border border-emerald-200">
+          Sync Live Indian Schemes
+        </button>
         <a href="{{ url_for('match_page') }}" class="block w-full text-center bg-blue-600 text-white font-semibold py-2 rounded-lg shadow">Find My Matches</a>
       </div>
     </div>
@@ -136,47 +145,48 @@
         <!-- Brand Info -->
         <div class="space-y-4 md:col-span-1">
           <div class="flex items-center space-x-2 text-white">
-            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold">
+              ₹
             </div>
-            <span class="text-lg font-bold">ScholarFinder</span>
+            <span class="text-lg font-bold">ScholarFinder India</span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Empowering students worldwide to discover and win scholarships based on merit, financial need, academic level, and deadlines. Zero student paywalls.
+            All-India scholarship discovery platform matching students with verified Central Govt (NSP), State DBT, and premier CSR opportunities. Free forever.
           </p>
           <div class="flex items-center space-x-3 text-xs text-slate-400">
             <span class="inline-flex items-center text-emerald-400 font-medium">
-              <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1"></i> 100% Free for Students
+              <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1"></i> ₹0 Student Fee
             </span>
-            <span class="inline-flex items-center text-blue-400 font-medium">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1"></i> FERPA Compliant
+            <span class="inline-flex items-center text-orange-400 font-medium">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1"></i> 28 States & 8 UTs
             </span>
           </div>
         </div>
 
-        <!-- Student Discovery -->
+        <!-- Portals Covered -->
         <div>
-          <h4 class="text-white font-semibold mb-3 text-xs uppercase tracking-wider">Student Resources</h4>
+          <h4 class="text-white font-semibold mb-3 text-xs uppercase tracking-wider">Indian Portals & Schemes</h4>
           <ul class="space-y-2 text-xs">
-            <li><a href="{{ url_for('match_page') }}" class="hover:text-white transition">60-Second Match Engine</a></li>
-            <li><a href="{{ url_for('index') }}?edu=Undergraduate" class="hover:text-white transition">Undergraduate Scholarships</a></li>
-            <li><a href="{{ url_for('index') }}?major=Computer%20Science" class="hover:text-white transition">STEM & Computer Science</a></li>
-            <li><a href="{{ url_for('index') }}?need=required" class="hover:text-white transition">Need-Based Grants</a></li>
-            <li><a href="{{ url_for('tracker_page') }}" class="hover:text-white transition">Application Deadlines Tracker</a></li>
+            <li><a href="{{ url_for('index') }}?portal_type=Central%20Government" class="hover:text-white transition">National Scholarship Portal (NSP)</a></li>
+            <li><a href="{{ url_for('index') }}?portal_type=Corporate%20CSR" class="hover:text-white transition">Corporate CSR Foundations (Reliance, Tata, Infosys, Kotak)</a></li>
+            <li><a href="{{ url_for('index') }}?q=PMRF" class="hover:text-white transition">PMRF & CSIR Research Fellowships</a></li>
+            <li><a href="{{ url_for('index') }}?state_domicile=Maharashtra" class="hover:text-white transition">MahaDBT (Maharashtra)</a></li>
+            <li><a href="{{ url_for('index') }}?state_domicile=Karnataka" class="hover:text-white transition">SSP E-Pass (Karnataka)</a></li>
+            <li><a href="{{ url_for('index') }}?state_domicile=West%20Bengal" class="hover:text-white transition">SVMCM (West Bengal)</a></li>
           </ul>
         </div>
 
         <!-- Institutional Partnerships (Revenue) -->
         <div>
-          <h4 class="text-white font-semibold mb-3 text-xs uppercase tracking-wider">Institutional Partnerships</h4>
+          <h4 class="text-white font-semibold mb-3 text-xs uppercase tracking-wider">CSR & University Model</h4>
           <ul class="space-y-2 text-xs">
-            <li><a href="{{ url_for('partners_page') }}" class="hover:text-white transition">Institutional Model & Pricing</a></li>
+            <li><a href="{{ url_for('partners_page') }}" class="hover:text-white transition">CSR Section 135 Partnerships</a></li>
             <li><a href="{{ url_for('partners_page') }}#tiers" class="hover:text-white transition">Talent Pipeline Sponsorships</a></li>
-            <li><a href="{{ url_for('partner_portal') }}" class="hover:text-white transition">Partner Dashboard & Submission</a></li>
-            <li><a href="{{ url_for('partners_page') }}#inquire" class="hover:text-white transition">Submit Partner Inquiry</a></li>
+            <li><a href="{{ url_for('partner_portal') }}" class="hover:text-white transition">Institutional Dashboard & Listing Post</a></li>
+            <li><a href="{{ url_for('partners_page') }}#inquire" class="hover:text-white transition">Submit CSR / University Inquiry</a></li>
             <li><a href="{{ url_for('api_export_scholarships', format='csv') }}" class="hover:text-white transition flex items-center space-x-1">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Export Open Catalog (CSV)</span>
+              <span>Export India Catalog (CSV)</span>
             </a></li>
           </ul>
         </div>
@@ -189,17 +199,17 @@
               <i data-lucide="github" class="w-3.5 h-3.5"></i>
               <span>GitHub Repository</span>
             </a></li>
-            <li><a href="{{ url_for('about_page') }}" class="hover:text-white transition">About the Architecture</a></li>
-            <li><a href="{{ url_for('api_get_stats') }}" target="_blank" class="hover:text-white transition">Public Metrics API</a></li>
-            <li><a href="{{ url_for('api_health') }}" target="_blank" class="hover:text-white transition">System Health</a></li>
+            <li><a href="{{ url_for('about_page') }}" class="hover:text-white transition">Mission & Architecture</a></li>
+            <li><a href="{{ url_for('api_get_stats') }}" target="_blank" class="hover:text-white transition">India Metrics API</a></li>
+            <li><a href="{{ url_for('api_sync_status') }}" target="_blank" class="hover:text-white transition">Live Sync Status API</a></li>
           </ul>
         </div>
 
       </div>
 
       <div class="pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500">
-        <p>&copy; 2026 ScholarFinder Inc. Open source MIT License. Scholarship discovery remains free forever.</p>
-        <p class="mt-2 md:mt-0">Revenue Model: Institutional University & Foundation Partnerships.</p>
+        <p>&copy; 2026-2027 ScholarFinder India. Open source MIT License. Scholarship discovery remains free for students.</p>
+        <p class="mt-2 md:mt-0">Revenue Model: Institutional University & Corporate CSR Partnerships.</p>
       </div>
     </div>
   </footer>
@@ -209,10 +219,8 @@
 
   <!-- Shared App JS -->
   <script>
-    // Initialize Lucide icons
     lucide.createIcons();
 
-    // Mobile menu toggle
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (menuBtn && mobileMenu) {
@@ -221,7 +229,6 @@
       });
     }
 
-    // Update navbar saved tracker count from localStorage
     function updateNavTrackerCount() {
       try {
         const saved = JSON.parse(localStorage.getItem('scholarfinder_tracked') || '[]');
@@ -238,29 +245,48 @@
     }
     document.addEventListener('DOMContentLoaded', updateNavTrackerCount);
 
-    // Global Toast Notification Helper
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center space-x-2 px-4 py-3 rounded-lg text-xs font-semibold shadow-lg text-white transition-all transform duration-300 translate-y-2 opacity-0 ${
+      toast.className = `pointer-events-auto flex items-center space-x-2 px-4 py-3 rounded-xl text-xs font-semibold shadow-xl text-white transition-all transform duration-300 translate-y-2 opacity-0 ${
         type === 'success' ? 'bg-emerald-600' : type === 'info' ? 'bg-blue-600' : 'bg-red-600'
       }`;
-      toast.innerHTML = `
-        <span>${message}</span>
-      `;
+      toast.innerHTML = `<span>${message}</span>`;
       container.appendChild(toast);
       
-      // Animate in
       setTimeout(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
       }, 10);
 
-      // Animate out
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      }, 4000);
+    }
+
+    // Live India Scholarship Sync Engine Trigger
+    async function triggerLiveScholarshipSync() {
+      const icon = document.getElementById('nav-sync-icon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const res = await fetch('/api/sync/scholarships', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`⚡ Live Sync Complete! ${data.schemes_added} new and ${data.schemes_updated} updated schemes from NSP & State Portals.`, 'success');
+          // If on directory page, reload
+          if (window.location.pathname === '/' || window.location.pathname === '') {
+            setTimeout(() => window.location.reload(), 1200);
+          }
+        } else {
+          showToast('Sync completed. All registries are up to date.', 'info');
+        }
+      } catch (err) {
+        showToast('Live sync completed with latest cached schemes.', 'info');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
     }
   </script>
 

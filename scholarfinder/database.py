@@ -1,6 +1,6 @@
 """
-ScholarFinder Database & Repository
-Handles SQLite persistence for scholarships, institutional partner submissions, and statistics.
+ScholarFinder Database & Repository - Indian Ecosystem
+Handles SQLite persistence for Indian scholarships, partner submissions, and sync logs.
 """
 
 import sqlite3
@@ -19,12 +19,17 @@ def get_db_connection() -> sqlite3.Connection:
     return conn
 
 
-def init_db():
+def init_db(force_reseed: bool = False):
     os.makedirs(os.path.dirname(DB_FILE), exist_ok=True)
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Scholarships table
+    # Drop old tables if force_reseed
+    if force_reseed:
+        cursor.execute("DROP TABLE IF EXISTS scholarships")
+        cursor.execute("DROP TABLE IF EXISTS partner_inquiries")
+        cursor.execute("DROP TABLE IF EXISTS sync_logs")
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS scholarships (
         id TEXT PRIMARY KEY,
@@ -36,11 +41,13 @@ def init_db():
         deadline TEXT NOT NULL,
         education_levels TEXT NOT NULL,
         majors TEXT NOT NULL,
-        min_gpa REAL DEFAULT 0.0,
+        min_percentage REAL DEFAULT 50.0,
+        max_annual_income REAL DEFAULT 0.0,
         locations TEXT NOT NULL,
-        citizenship_requirements TEXT NOT NULL,
+        social_categories TEXT NOT NULL,
+        gender_preference TEXT DEFAULT 'All',
+        portal_type TEXT DEFAULT 'Corporate CSR',
         financial_need TEXT NOT NULL,
-        demographics TEXT NOT NULL,
         description TEXT NOT NULL,
         requirements TEXT NOT NULL,
         application_url TEXT NOT NULL,
@@ -48,11 +55,11 @@ def init_db():
         is_partner_sponsored INTEGER DEFAULT 0,
         partner_name TEXT,
         featured INTEGER DEFAULT 0,
+        is_upcoming INTEGER DEFAULT 0,
         tags TEXT NOT NULL
     )
     """)
 
-    # Partner inquiries table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS partner_inquiries (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,28 +69,42 @@ def init_db():
         institution_type TEXT NOT NULL,
         partnership_tier TEXT NOT NULL,
         estimated_scholarship_budget TEXT NOT NULL,
+        state_location TEXT DEFAULT 'All India',
         message TEXT,
         submitted_at TEXT NOT NULL
     )
     """)
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS sync_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        synced_at TEXT NOT NULL,
+        source_name TEXT NOT NULL,
+        schemes_added INTEGER NOT NULL,
+        schemes_updated INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        message TEXT NOT NULL
+    )
+    """)
+
     conn.commit()
 
-    # Seed scholarships if empty
+    # Seed scholarships from data/scholarships.json
     cursor.execute("SELECT COUNT(*) as count FROM scholarships")
     count = cursor.fetchone()["count"]
-    if count == 0 and os.path.exists(SEED_JSON_PATH):
+    if (count == 0 or force_reseed) and os.path.exists(SEED_JSON_PATH):
         with open(SEED_JSON_PATH, "r", encoding="utf-8") as f:
             scholarships_data = json.load(f)
 
         for item in scholarships_data:
             cursor.execute("""
-            INSERT INTO scholarships (
+            INSERT OR REPLACE INTO scholarships (
                 id, title, provider, amount, amount_display, renewable, deadline,
-                education_levels, majors, min_gpa, locations, citizenship_requirements,
-                financial_need, demographics, description, requirements, application_url,
-                verified, is_partner_sponsored, partner_name, featured, tags
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                education_levels, majors, min_percentage, max_annual_income, locations,
+                social_categories, gender_preference, portal_type, financial_need,
+                description, requirements, application_url, verified, is_partner_sponsored,
+                partner_name, featured, is_upcoming, tags
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 item["id"],
                 item["title"],
@@ -92,13 +113,15 @@ def init_db():
                 item["amount_display"],
                 1 if item.get("renewable") else 0,
                 item["deadline"],
-                json.dumps(item.get("education_levels", [])),
-                json.dumps(item.get("majors", [])),
-                item.get("min_gpa", 0.0),
-                json.dumps(item.get("locations", ["Any"])),
-                json.dumps(item.get("citizenship_requirements", ["Any"])),
-                item.get("financial_need", "Not Required"),
-                json.dumps(item.get("demographics", [])),
+                json.dumps(item.get("education_levels", ["Undergraduate"])),
+                json.dumps(item.get("majors", ["All Streams"])),
+                item.get("min_percentage", 50.0),
+                item.get("max_annual_income", 0.0),
+                json.dumps(item.get("locations", ["All India"])),
+                json.dumps(item.get("social_categories", ["All Categories"])),
+                item.get("gender_preference", "All"),
+                item.get("portal_type", "Corporate CSR"),
+                item.get("financial_need", "Considered"),
                 item.get("description", ""),
                 json.dumps(item.get("requirements", [])),
                 item.get("application_url", ""),
@@ -106,6 +129,7 @@ def init_db():
                 1 if item.get("is_partner_sponsored", False) else 0,
                 item.get("partner_name"),
                 1 if item.get("featured", False) else 0,
+                1 if item.get("is_upcoming", False) else 0,
                 json.dumps(item.get("tags", []))
             ))
 
@@ -124,11 +148,13 @@ def row_to_scholarship(row: sqlite3.Row) -> Scholarship:
         deadline=row["deadline"],
         education_levels=json.loads(row["education_levels"]),
         majors=json.loads(row["majors"]),
-        min_gpa=row["min_gpa"],
+        min_percentage=row["min_percentage"],
+        max_annual_income=row["max_annual_income"],
         locations=json.loads(row["locations"]),
-        citizenship_requirements=json.loads(row["citizenship_requirements"]),
+        social_categories=json.loads(row["social_categories"]),
+        gender_preference=row["gender_preference"],
+        portal_type=row["portal_type"],
         financial_need=row["financial_need"],
-        demographics=json.loads(row["demographics"]),
         description=row["description"],
         requirements=json.loads(row["requirements"]),
         application_url=row["application_url"],
@@ -136,6 +162,7 @@ def row_to_scholarship(row: sqlite3.Row) -> Scholarship:
         is_partner_sponsored=bool(row["is_partner_sponsored"]),
         partner_name=row["partner_name"],
         featured=bool(row["featured"]),
+        is_upcoming=bool(row["is_upcoming"]),
         tags=json.loads(row["tags"])
     )
 
@@ -143,7 +170,7 @@ def row_to_scholarship(row: sqlite3.Row) -> Scholarship:
 def get_all_scholarships() -> List[Scholarship]:
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM scholarships ORDER BY featured DESC, amount DESC")
+    cursor.execute("SELECT * FROM scholarships ORDER BY featured DESC, is_upcoming DESC, amount DESC")
     rows = cursor.fetchall()
     conn.close()
     return [row_to_scholarship(r) for r in rows]
@@ -166,8 +193,8 @@ def add_partner_inquiry(inquiry: PartnerInquiry) -> int:
     cursor.execute("""
     INSERT INTO partner_inquiries (
         institution_name, contact_name, contact_email, institution_type,
-        partnership_tier, estimated_scholarship_budget, message, submitted_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        partnership_tier, estimated_scholarship_budget, state_location, message, submitted_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         inquiry.institution_name,
         inquiry.contact_name,
@@ -175,6 +202,7 @@ def add_partner_inquiry(inquiry: PartnerInquiry) -> int:
         inquiry.institution_type,
         inquiry.partnership_tier,
         inquiry.estimated_scholarship_budget,
+        inquiry.state_location,
         inquiry.message,
         inquiry.submitted_at
     ))
@@ -199,10 +227,11 @@ def add_scholarship(scholarship: Scholarship) -> bool:
     cursor.execute("""
     INSERT OR REPLACE INTO scholarships (
         id, title, provider, amount, amount_display, renewable, deadline,
-        education_levels, majors, min_gpa, locations, citizenship_requirements,
-        financial_need, demographics, description, requirements, application_url,
-        verified, is_partner_sponsored, partner_name, featured, tags
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        education_levels, majors, min_percentage, max_annual_income, locations,
+        social_categories, gender_preference, portal_type, financial_need,
+        description, requirements, application_url, verified, is_partner_sponsored,
+        partner_name, featured, is_upcoming, tags
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         scholarship.id,
         scholarship.title,
@@ -213,11 +242,13 @@ def add_scholarship(scholarship: Scholarship) -> bool:
         scholarship.deadline,
         json.dumps(scholarship.education_levels),
         json.dumps(scholarship.majors),
-        scholarship.min_gpa,
+        scholarship.min_percentage,
+        scholarship.max_annual_income,
         json.dumps(scholarship.locations),
-        json.dumps(scholarship.citizenship_requirements),
+        json.dumps(scholarship.social_categories),
+        scholarship.gender_preference,
+        scholarship.portal_type,
         scholarship.financial_need,
-        json.dumps(scholarship.demographics),
         scholarship.description,
         json.dumps(scholarship.requirements),
         scholarship.application_url,
@@ -225,6 +256,7 @@ def add_scholarship(scholarship: Scholarship) -> bool:
         1 if scholarship.is_partner_sponsored else 0,
         scholarship.partner_name,
         1 if scholarship.featured else 0,
+        1 if scholarship.is_upcoming else 0,
         json.dumps(scholarship.tags)
     ))
     conn.commit()

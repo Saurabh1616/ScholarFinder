@@ -1,5 +1,5 @@
 /**
- * ScholarFinder Directory & Core Search
+ * ScholarFinder India Directory & Core Search
  */
 
 let allScholarships = [];
@@ -12,15 +12,15 @@ document.addEventListener("DOMContentLoaded", () => {
 async function initDirectory() {
   const searchInput = document.getElementById("search-input");
   const clearSearchBtn = document.getElementById("clear-search");
+  const filterDomicile = document.getElementById("filter-domicile");
   const filterEdu = document.getElementById("filter-education");
-  const filterMajor = document.getElementById("filter-major");
+  const filterPortal = document.getElementById("filter-portal");
+  const filterUpcoming = document.getElementById("filter-upcoming");
+  const filterGirls = document.getElementById("filter-girls");
   const filterRenewable = document.getElementById("filter-renewable");
-  const filterNeedFree = document.getElementById("filter-need-free");
   const filterPartner = document.getElementById("filter-partner");
-  const sortSelect = document.getElementById("sort-select");
   const resetBtn = document.getElementById("reset-filters-btn");
 
-  // Fetch initial scholarships JSON for client filtering
   try {
     const res = await fetch("/api/scholarships");
     const data = await res.json();
@@ -31,11 +31,10 @@ async function initDirectory() {
     console.error("Failed to load scholarships list", err);
   }
 
-  // Bind event listeners with debounce
   let debounceTimer;
   function triggerFilter() {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(applyFilters, 150);
+    debounceTimer = setTimeout(applyFilters, 120);
   }
 
   if (searchInput) {
@@ -55,7 +54,7 @@ async function initDirectory() {
     });
   }
 
-  [filterEdu, filterMajor, filterRenewable, filterNeedFree, filterPartner, sortSelect].forEach(el => {
+  [filterDomicile, filterEdu, filterPortal, filterUpcoming, filterGirls, filterRenewable, filterPartner].forEach(el => {
     if (el) el.addEventListener("change", triggerFilter);
   });
 
@@ -66,18 +65,18 @@ async function initDirectory() {
 
 function applyFilters() {
   const searchVal = document.getElementById("search-input")?.value.trim().toLowerCase() || "";
+  const domicileVal = document.getElementById("filter-domicile")?.value.toLowerCase() || "";
   const eduVal = document.getElementById("filter-education")?.value || "";
-  const majorVal = document.getElementById("filter-major")?.value.toLowerCase() || "";
+  const portalVal = document.getElementById("filter-portal")?.value.toLowerCase() || "";
+  const upcomingVal = document.getElementById("filter-upcoming")?.checked || false;
+  const girlsVal = document.getElementById("filter-girls")?.checked || false;
   const renewableVal = document.getElementById("filter-renewable")?.checked || false;
-  const needFreeVal = document.getElementById("filter-need-free")?.checked || false;
   const partnerVal = document.getElementById("filter-partner")?.checked || false;
-  const sortVal = document.getElementById("sort-select")?.value || "featured";
 
   const cards = document.querySelectorAll(".scholarship-card");
   let visibleCount = 0;
 
-  // Check if any filters are active to show/hide reset button
-  const hasActiveFilters = searchVal || eduVal || majorVal || renewableVal || needFreeVal || partnerVal;
+  const hasActiveFilters = searchVal || domicileVal || eduVal || portalVal || upcomingVal || girlsVal || renewableVal || partnerVal;
   const resetBtn = document.getElementById("reset-filters-btn");
   if (resetBtn) resetBtn.classList.toggle("hidden", !hasActiveFilters);
 
@@ -90,33 +89,45 @@ function applyFilters() {
 
     // Search query
     if (searchVal) {
-      const text = `${sch.title} ${sch.provider} ${sch.description} ${sch.majors.join(" ")} ${sch.tags.join(" ")}`.toLowerCase();
+      const text = `${sch.title} ${sch.provider} ${sch.description} ${sch.majors.join(" ")} ${sch.locations.join(" ")} ${sch.portal_type} ${sch.tags.join(" ")}`.toLowerCase();
       if (!text.includes(searchVal)) match = false;
+    }
+
+    // State Domicile
+    if (match && domicileVal) {
+      const locs = sch.locations.map(l => l.toLowerCase());
+      if (!locs.includes("all india") && !locs.some(l => l.includes(domicileVal))) {
+        match = false;
+      }
     }
 
     // Education
     if (match && eduVal) {
       const edus = sch.education_levels.map(e => e.toLowerCase());
-      if (!edus.includes("all") && !edus.includes("all levels") && !edus.some(e => e.includes(eduVal.toLowerCase()))) {
+      if (!edus.includes("all") && !edus.some(e => e.includes(eduVal.toLowerCase()))) {
         match = false;
       }
     }
 
-    // Major
-    if (match && majorVal) {
-      const majors = sch.majors.map(m => m.toLowerCase());
-      if (!majors.includes("all majors") && !majors.some(m => m.includes(majorVal))) {
+    // Portal Type
+    if (match && portalVal) {
+      if (!sch.portal_type.toLowerCase().includes(portalVal)) {
         match = false;
       }
+    }
+
+    // Upcoming Schemes
+    if (match && upcomingVal && !sch.is_upcoming) {
+      match = false;
+    }
+
+    // Girls Only
+    if (match && girlsVal && sch.gender_preference !== "Girls Only") {
+      match = false;
     }
 
     // Renewable
     if (match && renewableVal && !sch.renewable) {
-      match = false;
-    }
-
-    // No need required
-    if (match && needFreeVal && sch.financial_need === "Required") {
       match = false;
     }
 
@@ -133,10 +144,6 @@ function applyFilters() {
     }
   });
 
-  // Re-sort DOM cards
-  sortDomCards(sortVal);
-
-  // Update counter & empty state
   const resultCountEl = document.getElementById("result-count");
   if (resultCountEl) {
     resultCountEl.textContent = `Showing ${visibleCount} scholarship${visibleCount === 1 ? '' : 's'}`;
@@ -148,54 +155,26 @@ function applyFilters() {
   }
 }
 
-function sortDomCards(sortBy) {
-  const container = document.getElementById("scholarships-grid");
-  if (!container) return;
-
-  const cardNodes = Array.from(container.children);
-  cardNodes.sort((a, b) => {
-    const idA = a.getAttribute("data-id");
-    const idB = b.getAttribute("data-id");
-    const schA = allScholarships.find(s => s.id === idA);
-    const schB = allScholarships.find(s => s.id === idB);
-    if (!schA || !schB) return 0;
-
-    if (sortBy === "amount_desc") {
-      return schB.amount - schA.amount;
-    } else if (sortBy === "deadline_asc") {
-      return (schA.deadline || "").localeCompare(schB.deadline || "");
-    } else if (sortBy === "title_asc") {
-      return schA.title.localeCompare(schB.title);
-    } else {
-      // Featured
-      const featA = (schA.featured ? 2 : 0) + (schA.is_partner_sponsored ? 1 : 0);
-      const featB = (schB.featured ? 2 : 0) + (schB.is_partner_sponsored ? 1 : 0);
-      if (featA !== featB) return featB - featA;
-      return schB.amount - schA.amount;
-    }
-  });
-
-  cardNodes.forEach(node => container.appendChild(node));
-}
-
 function resetFilters() {
   const searchInput = document.getElementById("search-input");
   const clearSearchBtn = document.getElementById("clear-search");
+  const filterDomicile = document.getElementById("filter-domicile");
   const filterEdu = document.getElementById("filter-education");
-  const filterMajor = document.getElementById("filter-major");
+  const filterPortal = document.getElementById("filter-portal");
+  const filterUpcoming = document.getElementById("filter-upcoming");
+  const filterGirls = document.getElementById("filter-girls");
   const filterRenewable = document.getElementById("filter-renewable");
-  const filterNeedFree = document.getElementById("filter-need-free");
   const filterPartner = document.getElementById("filter-partner");
-  const sortSelect = document.getElementById("sort-select");
 
   if (searchInput) searchInput.value = "";
   if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+  if (filterDomicile) filterDomicile.value = "";
   if (filterEdu) filterEdu.value = "";
-  if (filterMajor) filterMajor.value = "";
+  if (filterPortal) filterPortal.value = "";
+  if (filterUpcoming) filterUpcoming.checked = false;
+  if (filterGirls) filterGirls.checked = false;
   if (filterRenewable) filterRenewable.checked = false;
-  if (filterNeedFree) filterNeedFree.checked = false;
   if (filterPartner) filterPartner.checked = false;
-  if (sortSelect) sortSelect.value = "featured";
 
   applyFilters();
 }
@@ -219,21 +198,24 @@ async function quickViewScholarship(schId) {
   const content = document.getElementById("quick-view-content");
   if (!content) return;
 
+  const incomeCap = sch.max_annual_income > 0 ? `Under ₹${(sch.max_annual_income / 100000).toFixed(1)} Lakhs/year` : "No Income Cap";
+
   content.innerHTML = `
     <div class="space-y-4">
       <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500">
         <span>${sch.provider}</span>
-        ${sch.is_partner_sponsored ? '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px]">Institutional Partner</span>' : ''}
+        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${sch.portal_type}</span>
+        ${sch.is_upcoming ? '<span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">Upcoming</span>' : ''}
       </div>
 
       <h2 class="text-2xl font-bold text-slate-900">${sch.title}</h2>
 
       <div class="flex flex-wrap items-center gap-3">
-        <span class="text-xl font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
+        <span class="text-xl font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
           ${sch.amount_display}
         </span>
         <span class="text-xs text-slate-600 font-medium">
-          Deadline: <strong>${sch.deadline}</strong>
+          Application Deadline: <strong>${sch.deadline}</strong>
         </span>
       </div>
 
@@ -243,25 +225,25 @@ async function quickViewScholarship(schId) {
 
       <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
         <div>
-          <span class="text-slate-400 block font-medium">Education Level</span>
-          <span class="font-semibold text-slate-800">${sch.education_levels.join(", ")}</span>
+          <span class="text-slate-400 block font-medium">State Domicile</span>
+          <span class="font-semibold text-slate-800">${sch.locations.join(", ")}</span>
         </div>
         <div>
-          <span class="text-slate-400 block font-medium">Eligible Majors</span>
-          <span class="font-semibold text-slate-800">${sch.majors.join(", ")}</span>
+          <span class="text-slate-400 block font-medium">Annual Family Income Limit</span>
+          <span class="font-semibold text-slate-800">${incomeCap}</span>
         </div>
         <div>
-          <span class="text-slate-400 block font-medium">Minimum GPA</span>
-          <span class="font-semibold text-slate-800">${sch.min_gpa > 0 ? sch.min_gpa : 'None (Holistic)'}</span>
+          <span class="text-slate-400 block font-medium">Minimum Percentage / Cutoff</span>
+          <span class="font-semibold text-slate-800">${sch.min_percentage > 0 ? sch.min_percentage + '%' : 'None'}</span>
         </div>
         <div>
-          <span class="text-slate-400 block font-medium">Financial Need</span>
-          <span class="font-semibold text-slate-800">${sch.financial_need}</span>
+          <span class="text-slate-400 block font-medium">Gender Preference</span>
+          <span class="font-semibold text-slate-800">${sch.gender_preference}</span>
         </div>
       </div>
 
       <div class="pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold text-slate-700 block mb-2">Application Requirements</span>
+        <span class="text-xs font-bold text-slate-700 block mb-2">Mandatory Application Documents</span>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
           ${sch.requirements.map(r => `<li>${r}</li>`).join("")}
         </ul>
@@ -270,11 +252,11 @@ async function quickViewScholarship(schId) {
       <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
         <button onclick="toggleTrackScholarship('${sch.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5">
           <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
-          <span>Save to Application Tracker</span>
+          <span>Save to My Tracker</span>
         </button>
 
         <a href="/scholarship/${sch.id}" class="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl transition shadow">
-          Full Details & Apply &rarr;
+          Full Details & Apply on Portal &rarr;
         </a>
       </div>
     </div>
@@ -317,7 +299,7 @@ function toggleTrackScholarship(schId, btnElement = null) {
     const sch = allScholarships.find(s => s.id === schId);
     tracked.push({
       id: schId,
-      title: sch ? sch.title : "Scholarship",
+      title: sch ? sch.title : "Indian Scholarship",
       amount_display: sch ? sch.amount_display : "",
       deadline: sch ? sch.deadline : "",
       status: "saved",
@@ -325,7 +307,7 @@ function toggleTrackScholarship(schId, btnElement = null) {
       added_at: new Date().toISOString()
     });
     saveTrackedScholarships(tracked);
-    showToast("Added to your Application Tracker!", "success");
+    showToast("Added to your Indian Application Tracker!", "success");
     updateButtonTrackState(schId, true);
   }
 }

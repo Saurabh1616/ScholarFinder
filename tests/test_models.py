@@ -1,5 +1,5 @@
 """
-Tests for Data Models & Persistence
+Tests for Indian Data Models & Persistence
 """
 
 from scholarfinder.models import Scholarship, StudentProfile, PartnerInquiry
@@ -11,60 +11,69 @@ from scholarfinder.database import (
 )
 
 
-def test_scholarship_to_dict():
+def test_scholarship_to_dict_inr():
     sch = Scholarship(
-        id="test-sch",
-        title="Test Award",
-        provider="Test Org",
-        amount=5000,
-        amount_display="$5,000",
+        id="test-indian-sch",
+        title="Test India Fellowship",
+        provider="Test National Trust",
+        amount=150000,
+        amount_display="₹1,50,000 per annum",
         renewable=True,
         deadline="2027-12-31",
-        education_levels=["Undergraduate"],
-        majors=["Computer Science"]
+        education_levels=["Undergraduate (B.Tech / MBBS / B.Sc / B.Com / BA)"],
+        majors=["Engineering & Tech"],
+        min_percentage=65.0,
+        max_annual_income=600000,
+        locations=["Maharashtra", "All India"]
     )
     d = sch.to_dict()
-    assert d["id"] == "test-sch"
-    assert d["amount"] == 5000
+    assert d["id"] == "test-indian-sch"
+    assert d["amount"] == 150000
+    assert "₹" in d["amount_display"]
     assert d["days_remaining"] is not None
     assert d["is_expired"] is False
 
 
-def test_student_profile_from_dict():
+def test_student_profile_from_dict_indian():
     data = {
-        "education_level": "Graduate",
-        "major": "Data Science",
-        "gpa": "3.85",
-        "country": "Canada",
-        "citizenship": "Permanent Resident",
-        "financial_need": True,
-        "first_generation": False,
-        "demographics": ["Women in STEM"]
+        "education_level": "Undergraduate",
+        "major": "Computer Science",
+        "gpa": "8.5",  # CGPA
+        "state_domicile": "Karnataka",
+        "annual_family_income": 350000,
+        "social_category": "OBC",
+        "gender": "Female",
+        "is_single_girl_child": True
     }
     p = StudentProfile.from_dict(data)
-    assert p.education_level == "Graduate"
-    assert p.major == "Data Science"
-    assert p.gpa == 3.85
-    assert p.country == "Canada"
-    assert p.financial_need is True
-    assert "Women in STEM" in p.demographics
+    assert p.education_level == "Undergraduate"
+    assert p.major == "Computer Science"
+    assert p.percentage >= 80.0  # Converted from 8.5 CGPA
+    assert p.state_domicile == "Karnataka"
+    assert p.annual_family_income == 350000
+    assert p.gender == "Female"
+    assert p.is_single_girl_child is True
 
 
-def test_database_insert_and_retrieve():
-    init_db()
+def test_database_insert_and_retrieve_inr():
+    init_db(force_reseed=False)
     sch = Scholarship(
-        id="db-test-sch",
-        title="Database Test Award",
-        provider="Test Foundation",
-        amount=12000,
-        amount_display="$12,000",
-        renewable=False,
-        deadline="2027-11-15",
-        education_levels=["Undergraduate"],
-        majors=["Engineering"]
+        id="db-test-inr-sch",
+        title="Indian Rural Talent Award",
+        provider="Gramin Education Trust",
+        amount=75000,
+        amount_display="₹75,000",
+        renewable=True,
+        deadline="2027-10-15",
+        education_levels=["Class 12"],
+        majors=["All Streams"],
+        min_percentage=55.0,
+        max_annual_income=250000,
+        locations=["Uttar Pradesh"]
     )
     add_scholarship(sch)
-    retrieved = get_scholarship_by_id("db-test-sch")
+    retrieved = get_scholarship_by_id("db-test-inr-sch")
     assert retrieved is not None
-    assert retrieved.title == "Database Test Award"
-    assert retrieved.amount == 12000
+    assert retrieved.title == "Indian Rural Talent Award"
+    assert retrieved.amount == 75000
+    assert retrieved.max_annual_income == 250000

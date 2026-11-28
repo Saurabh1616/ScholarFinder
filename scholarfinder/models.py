@@ -1,6 +1,9 @@
 """
-ScholarFinder Data Models
-Defines data structures for Scholarships, Student Profiles, Matching Results, and Institutional Partnerships.
+ScholarFinder Data Models - Indian Scholarship Ecosystem
+Defines structures tailored for Indian scholarships:
+- Currency: Indian Rupees (₹)
+- Education levels: Class 10/12, Diploma, UG, PG, PhD/Doctoral
+- Indian criteria: Family income brackets (Lakhs/annum), Categories (SC/ST/OBC/EWS/General/Minority), State Domiciles, CGPA/Percentage.
 """
 
 from dataclasses import dataclass, field, asdict
@@ -13,17 +16,19 @@ class Scholarship:
     id: str
     title: str
     provider: str
-    amount: float
-    amount_display: str
+    amount: float  # Amount in INR (₹)
+    amount_display: str  # e.g., "₹2,00,000 over 4 years" or "₹75,000/month"
     renewable: bool
     deadline: str  # YYYY-MM-DD
-    education_levels: List[str]  # e.g., ["High School Senior", "Undergraduate", "Graduate"]
-    majors: List[str]  # e.g., ["Computer Science", "Engineering", "All Majors"]
-    min_gpa: float = 0.0
-    locations: List[str] = field(default_factory=lambda: ["Any"])
-    citizenship_requirements: List[str] = field(default_factory=lambda: ["Any"])
-    financial_need: str = "Not Required"  # "Required", "Considered", "Not Required"
-    demographics: List[str] = field(default_factory=list)  # e.g., ["First Generation", "Women in STEM", "Minority"]
+    education_levels: List[str]  # e.g., ["Undergraduate (B.Tech/MBBS/B.Sc)", "Class 12"]
+    majors: List[str]  # e.g., ["Engineering & Tech", "All Streams"]
+    min_percentage: float = 50.0  # Percentage or CGPA * 10
+    max_annual_income: float = 0.0  # 0 means no income cap, e.g. 250000 (₹2.5 Lakhs)
+    locations: List[str] = field(default_factory=lambda: ["All India"])  # State Domicile
+    social_categories: List[str] = field(default_factory=lambda: ["All Categories"])  # General, OBC, SC, ST, EWS, Minority
+    gender_preference: str = "All"  # "All", "Girls Only", "Specially Abled"
+    portal_type: str = "Corporate CSR"  # "Central Government (NSP)", "State Government", "Corporate CSR", "Private Trust"
+    financial_need: str = "Considered"  # "Required", "Considered", "Not Required"
     description: str = ""
     requirements: List[str] = field(default_factory=list)
     application_url: str = ""
@@ -31,11 +36,11 @@ class Scholarship:
     is_partner_sponsored: bool = False
     partner_name: Optional[str] = None
     featured: bool = False
+    is_upcoming: bool = False  # If scheme is upcoming for next academic cycle
     tags: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
-        # Calculate days until deadline
         try:
             deadline_date = datetime.strptime(self.deadline, "%Y-%m-%d").date()
             today = date.today()
@@ -49,43 +54,50 @@ class Scholarship:
 
 @dataclass
 class StudentProfile:
-    education_level: str  # "High School Senior", "Undergraduate Freshman", "Undergraduate", "Graduate", "Doctoral"
-    major: str  # e.g., "Computer Science", "Biology", "Business", "Undeclared"
-    gpa: float = 3.0
-    country: str = "United States"
-    state: str = ""
-    citizenship: str = "US Citizen"  # "US Citizen", "Permanent Resident", "DACA Eligible", "International"
-    financial_need: bool = False
-    first_generation: bool = False
-    demographics: List[str] = field(default_factory=list)  # ["Women in STEM", "Minority", "Veteran", "Disability"]
-    min_award_target: float = 0.0
+    education_level: str  # "Class 10", "Class 12", "Diploma / Polytechnic", "Undergraduate", "Postgraduate", "PhD / Doctoral"
+    major: str  # "Engineering & Tech", "Computer Science", "Medical / MBBS", "Commerce & Management", "Basic Sciences", "Arts & Humanities", "All Streams"
+    percentage: float = 75.0  # 0 to 100 or CGPA converted
+    state_domicile: str = "All India"  # "Maharashtra", "Uttar Pradesh", "Delhi", "Karnataka", "Tamil Nadu", etc.
+    annual_family_income: float = 300000.0  # In INR (₹)
+    social_category: str = "General"  # "General", "OBC", "SC", "ST", "EWS", "Minority"
+    gender: str = "Any"  # "Female", "Male", "Other"
+    is_specially_abled: bool = False
+    is_single_girl_child: bool = False
+    target_award_min: float = 0.0
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "StudentProfile":
+        # Convert CGPA to percentage if passed as < 10
+        raw_score = float(data.get("percentage", data.get("gpa", 75.0)))
+        if raw_score <= 10.0:
+            percentage = round(raw_score * 9.5, 1)  # CBSE standard CGPA to percentage conversion
+        else:
+            percentage = raw_score
+
         return cls(
             education_level=data.get("education_level", "Undergraduate"),
-            major=data.get("major", "All Majors"),
-            gpa=float(data.get("gpa", 3.0)),
-            country=data.get("country", "United States"),
-            state=data.get("state", ""),
-            citizenship=data.get("citizenship", "US Citizen"),
-            financial_need=bool(data.get("financial_need", False)),
-            first_generation=bool(data.get("first_generation", False)),
-            demographics=list(data.get("demographics", [])),
-            min_award_target=float(data.get("min_award_target", 0.0))
+            major=data.get("major", "All Streams"),
+            percentage=percentage,
+            state_domicile=data.get("state_domicile", data.get("state", "All India")),
+            annual_family_income=float(data.get("annual_family_income", data.get("income", 300000.0))),
+            social_category=data.get("social_category", "General"),
+            gender=data.get("gender", "Any"),
+            is_specially_abled=bool(data.get("is_specially_abled", False)),
+            is_single_girl_child=bool(data.get("is_single_girl_child", False)),
+            target_award_min=float(data.get("target_award_min", 0.0))
         )
 
 
 @dataclass
 class MatchBreakdown:
-    education_score: float = 0.0  # max 25
-    major_score: float = 0.0      # max 25
-    gpa_score: float = 0.0        # max 20
-    location_score: float = 0.0   # max 15
-    need_score: float = 0.0       # max 10
-    demographic_score: float = 0.0 # max 15
-    deadline_score: float = 0.0   # max 5
-    total_score: float = 0.0      # normalized to 100
+    education_score: float = 0.0      # max 25
+    major_score: float = 0.0          # max 20
+    academic_score: float = 0.0       # max 20 (Percentage / Cutoff)
+    income_score: float = 0.0         # max 15 (Family Income limit check)
+    domicile_score: float = 0.0       # max 10 (State Domicile)
+    category_score: float = 0.0       # max 10 (Social Category / Gender Quota)
+    deadline_score: float = 0.0       # max 5
+    total_score: float = 0.0          # normalized 0-100
     strengths: List[str] = field(default_factory=list)
     considerations: List[str] = field(default_factory=list)
 
@@ -93,7 +105,7 @@ class MatchBreakdown:
 @dataclass
 class MatchResult:
     scholarship: Scholarship
-    match_score: int  # 0 to 100
+    match_score: int
     is_eligible: bool
     breakdown: MatchBreakdown
 
@@ -111,8 +123,20 @@ class PartnerInquiry:
     institution_name: str
     contact_name: str
     contact_email: str
-    institution_type: str  # "University", "Corporate Foundation", "Non-Profit", "Private Donor"
-    partnership_tier: str  # "Verified Partner", "Talent Pipeline Sponsor", "Custom Program Co-Design"
+    institution_type: str  # "Private University", "Deemed University", "Corporate CSR Trust", "State College", "Philanthropic Foundation"
+    partnership_tier: str  # "CSR Verified Partner (₹1.5 Lakhs/yr)", "Talent Pipeline Sponsor (₹5 Lakhs/yr)", "Endowment Co-Design (₹15 Lakhs+/yr)"
     estimated_scholarship_budget: str
-    message: str
+    state_location: str = "All India"
+    message: str = ""
     submitted_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@dataclass
+class SyncLog:
+    sync_id: int
+    synced_at: str
+    source_name: str
+    schemes_added: int
+    schemes_updated: int
+    status: str
+    message: str

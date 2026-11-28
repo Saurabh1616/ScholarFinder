@@ -1,303 +1,237 @@
 """
-ScholarFinder Matching Engine
-Evaluates student profiles against scholarships based on:
-- Education level
-- Major / Academic field
-- GPA & Academic cutoffs
-- Location & Citizenship
-- Financial Need & Demographics
-- Deadline urgency
+ScholarFinder Indian Matching Engine
+Evaluates student profiles against Indian scholarships based on:
+- Education level (Class 10/12, Diploma/Polytechnic, UG, PG, PhD)
+- Stream / Discipline (Engineering, Medicine, Commerce, Arts, Science, Law)
+- Academic Percentage / CGPA Cutoffs
+- Annual Family Income (Lakhs per annum limits)
+- State Domicile (All India vs Specific State Schemes)
+- Social Category (General, OBC, SC, ST, EWS, Minority)
+- Gender & Affirmative Criteria (Girls Only, Specially Abled)
+- Deadlines & Actionability
 """
 
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Tuple
 from datetime import datetime, date
 from .models import Scholarship, StudentProfile, MatchResult, MatchBreakdown
 
-# Synonym and category groups for intelligent field matching
-STEM_MAJORS = {
-    "computer science", "software engineering", "computer engineering", "data science",
-    "information technology", "artificial intelligence", "cybersecurity", "engineering",
-    "mechanical engineering", "electrical engineering", "biomedical engineering",
-    "civil engineering", "mathematics", "applied mathematics", "physics", "chemistry",
-    "biology", "biotechnology", "natural sciences", "stem"
-}
 
-HEALTH_MAJORS = {
-    "nursing", "medicine", "pre-med", "public health", "pharmacy", "dentistry",
-    "health sciences", "nurse practitioner", "physical therapy", "healthcare"
-}
-
-BUSINESS_MAJORS = {
-    "business", "business administration", "finance", "accounting", "marketing",
-    "economics", "management", "entrepreneurship", "supply chain"
-}
-
-HUMANITIES_ARTS = {
-    "arts", "fine arts", "graphic design", "film", "music", "literature", "history",
-    "philosophy", "journalism", "communications", "languages", "social sciences",
-    "political science", "psychology", "sociology", "law"
-}
-
-
-def normalize_str(s: str) -> str:
+def normalize(s: str) -> str:
     return s.strip().lower() if s else ""
 
 
-def match_majors(student_major: str, scholarship_majors: List[str]) -> Tuple[float, List[str], List[str]]:
-    """
-    Scores major alignment (max 25 pts).
-    Returns (score, strengths, considerations).
-    """
-    s_major = normalize_str(student_major)
-    norm_sch_majors = [normalize_str(m) for m in scholarship_majors]
+def match_education_indian(student_edu: str, scholarship_edus: List[str]) -> Tuple[float, List[str], List[str], bool]:
+    s_edu = normalize(student_edu)
+    sch_edus = [normalize(e) for e in scholarship_edus]
 
-    if not s_major or s_major == "undeclared" or "all majors" in norm_sch_majors:
-        return 18.0, ["Open to all fields of study"], []
+    if "all" in sch_edus or "all streams" in sch_edus:
+        return 25.0, ["Open to all education levels"], [], True
 
-    # Exact or substring match
-    for sch_m in norm_sch_majors:
-        if s_major == sch_m or s_major in sch_m or sch_m in s_major:
-            return 25.0, [f"Direct major match: {student_major}"], []
-
-    # Check STEM group
-    if s_major in STEM_MAJORS and any(m in STEM_MAJORS or m == "stem" or "engineer" in m for m in norm_sch_majors):
-        return 22.0, [f"Qualifies under STEM discipline group"], []
-
-    # Check Health group
-    if s_major in HEALTH_MAJORS and any(m in HEALTH_MAJORS for m in norm_sch_majors):
-        return 22.0, [f"Qualifies under Healthcare / Nursing group"], []
-
-    # Check Business group
-    if s_major in BUSINESS_MAJORS and any(m in BUSINESS_MAJORS for m in norm_sch_majors):
-        return 20.0, [f"Qualifies under Business / Economics group"], []
-
-    # Check Humanities / Arts
-    if s_major in HUMANITIES_ARTS and any(m in HUMANITIES_ARTS for m in norm_sch_majors):
-        return 20.0, [f"Qualifies under Arts & Humanities group"], []
-
-    # Disparate field
-    return 0.0, [], [f"Major requirement specified: {', '.join(scholarship_majors[:2])}"]
-
-
-def match_education(student_edu: str, scholarship_edus: List[str]) -> Tuple[float, List[str], List[str], bool]:
-    """
-    Scores education level (max 25 pts).
-    Returns (score, strengths, considerations, is_compatible).
-    """
-    s_edu = normalize_str(student_edu)
-    norm_edus = [normalize_str(e) for e in scholarship_edus]
-
-    if "all levels" in norm_edus or "all" in norm_edus:
-        return 25.0, ["Eligible for all academic levels"], [], True
-
-    # Exact match
-    for sch_e in norm_edus:
-        if s_edu == sch_e or s_edu in sch_e or sch_e in s_edu:
+    for se in sch_edus:
+        if s_edu in se or se in s_edu:
             return 25.0, [f"Education level matched: {student_edu}"], [], True
 
-    # Undergrad / College overlap
-    if "undergrad" in s_edu and any("undergrad" in e or "college" in e for e in norm_edus):
-        return 23.0, [f"Undergraduate level match"], [], True
+    # Undergrad match
+    if "undergrad" in s_edu and any("undergrad" in e or "b.tech" in e or "mbbs" in e or "b.sc" in e for e in sch_edus):
+        return 25.0, ["Undergraduate degree eligibility matched"], [], True
 
-    # High school senior applying for college
-    if "high school senior" in s_edu and any("high school" in e for e in norm_edus):
-        return 25.0, [f"Targeted for graduating high school seniors"], [], True
+    # Postgrad match
+    if ("postgrad" in s_edu or "master" in s_edu or "m.tech" in s_edu or "mba" in s_edu) and any("postgrad" in e or "master" in e for e in sch_edus):
+        return 25.0, ["Postgraduate degree eligibility matched"], [], True
 
-    # Graduate / Doctoral overlap
-    if ("grad" in s_edu or "master" in s_edu or "doc" in s_edu or "phd" in s_edu) and any("grad" in e or "doc" in e for e in norm_edus):
-        return 23.0, [f"Graduate / postgraduate qualification matched"], [], True
+    # Diploma / Polytechnic
+    if ("diploma" in s_edu or "polytechnic" in s_edu) and any("diploma" in e or "polytechnic" in e for e in sch_edus):
+        return 25.0, ["Polytechnic / Diploma qualification matched"], [], True
 
-    # Community college transfer
-    if "community college" in s_edu and any("community" in e or "transfer" in e or "undergrad" in e for e in norm_edus):
-        return 24.0, [f"Eligible for community college students"], [], True
+    # School levels
+    if "class 12" in s_edu and any("class 12" in e or "higher secondary" in e for e in sch_edus):
+        return 25.0, ["Class 12 / Higher Secondary matched"], [], True
 
-    return 0.0, [], [f"Target education level: {', '.join(scholarship_edus)}"], False
+    if "class 10" in s_edu and any("class 10" in e for e in sch_edus):
+        return 25.0, ["Class 10 / Secondary matched"], [], True
+
+    # PhD
+    if ("phd" in s_edu or "doctoral" in s_edu) and any("phd" in e or "doctoral" in e for e in sch_edus):
+        return 25.0, ["PhD / Research Fellowship matched"], [], True
+
+    return 0.0, [], [f"Intended for: {', '.join(scholarship_edus[:2])}"], False
 
 
-def match_gpa(student_gpa: float, min_gpa: float) -> Tuple[float, List[str], List[str], bool]:
-    """
-    Scores academic GPA criteria (max 20 pts).
-    Returns (score, strengths, considerations, gpa_eligible).
-    """
-    if min_gpa <= 0.0:
-        return 20.0, ["No minimum GPA requirement (holistic evaluation)"], [], True
+def match_stream_indian(student_major: str, scholarship_majors: List[str]) -> Tuple[float, List[str], List[str]]:
+    s_m = normalize(student_major)
+    sch_m = [normalize(m) for m in scholarship_majors]
 
-    diff = student_gpa - min_gpa
+    if "all streams" in sch_m or "all majors" in sch_m or not s_m or s_m == "all streams":
+        return 20.0, ["Open across all academic streams"], []
 
-    if diff >= 0.5:
-        return 20.0, [f"GPA of {student_gpa:.2f} strongly exceeds minimum ({min_gpa:.2f})"], [], True
+    for sm in sch_m:
+        if s_m in sm or sm in s_m:
+            return 20.0, [f"Stream matched: {student_major}"], []
+
+    # Engineering / Tech
+    if any(k in s_m for k in ["engineer", "computer", "tech", "ai", "data"]) and any("engineer" in m or "tech" in m or "computer" in m for m in sch_m):
+        return 19.0, ["Qualifies under Engineering & Technology discipline"], []
+
+    # Medicine / Healthcare
+    if any(k in s_m for k in ["medic", "mbbs", "nurs", "pharm", "dent"]) and any("medic" in m or "nurs" in m for m in sch_m):
+        return 19.0, ["Qualifies under Medical & Healthcare discipline"], []
+
+    # Basic Sciences
+    if any(k in s_m for k in ["scien", "physic", "chem", "bio", "math"]) and any("scien" in m or "math" in m for m in sch_m):
+        return 19.0, ["Qualifies under Pure & Applied Sciences"], []
+
+    # Commerce / Management
+    if any(k in s_m for k in ["commerc", "b.com", "manage", "mba", "bba", "finan", "econ"]) and any("commerc" in m or "manage" in m for m in sch_m):
+        return 18.0, ["Qualifies under Commerce & Management discipline"], []
+
+    # Arts / Humanities / Law
+    if any(k in s_m for k in ["art", "humanit", "law", "ba", "llb", "social"]) and any("art" in m or "humanit" in m or "law" in m for m in sch_m):
+        return 18.0, ["Qualifies under Arts, Humanities & Law"], []
+
+    return 0.0, [], [f"Stream specified: {', '.join(scholarship_majors[:2])}"]
+
+
+def match_percentage_indian(student_pct: float, min_pct: float) -> Tuple[float, List[str], List[str], bool]:
+    if min_pct <= 0.0:
+        return 20.0, ["No minimum percentage cutoff"], [], True
+
+    diff = student_pct - min_pct
+    if diff >= 10.0:
+        return 20.0, [f"Score of {student_pct:.1f}% comfortably exceeds cutoff ({min_pct:.1f}%)"], [], True
     elif diff >= 0.0:
-        return 18.0, [f"GPA of {student_gpa:.2f} meets minimum ({min_gpa:.2f})"], [], True
-    elif diff >= -0.2:
-        return 8.0, [], [f"GPA ({student_gpa:.2f}) is slightly below requested {min_gpa:.2f}"], False
+        return 18.0, [f"Score of {student_pct:.1f}% satisfies cutoff ({min_pct:.1f}%)"], [], True
+    elif diff >= -3.0:
+        return 7.0, [], [f"Borderline percentage: {student_pct:.1f}% (required {min_pct:.1f}%)"], False
     else:
-        return 0.0, [], [f"Minimum GPA requirement is {min_gpa:.2f} (current: {student_gpa:.2f})"], False
+        return 0.0, [], [f"Cutoff is {min_pct:.1f}% (current: {student_pct:.1f}%)"], False
 
 
-def match_location_and_citizenship(
-    student: StudentProfile,
-    scholarship: Scholarship
-) -> Tuple[float, List[str], List[str], bool]:
+def match_income_indian(student_income: float, max_income: float) -> Tuple[float, List[str], List[str], bool]:
     """
-    Scores Location and Citizenship requirements (max 15 pts).
-    Returns (score, strengths, considerations, is_eligible).
+    Checks Indian family income limits (in INR).
     """
-    norm_locs = [normalize_str(loc) for loc in scholarship.locations]
-    norm_citizenships = [normalize_str(c) for c in scholarship.citizenship_requirements]
+    if max_income <= 0.0:
+        return 15.0, ["No family income cap (Merit-based)"], [], True
 
+    if student_income <= max_income:
+        in_lakhs = max_income / 100000.0
+        student_lakhs = student_income / 100000.0
+        bonus = 3.0 if student_income <= 250000.0 else 0.0
+        return min(15.0, 12.0 + bonus), [f"Annual family income (₹{student_lakhs:.1f}L) within ₹{in_lakhs:.1f}L limit"], [], True
+    else:
+        in_lakhs = max_income / 100000.0
+        student_lakhs = student_income / 100000.0
+        return 0.0, [], [f"Exceeds annual income limit of ₹{in_lakhs:.1f} Lakhs (current: ₹{student_lakhs:.1f}L)"], False
+
+
+def match_domicile_indian(student_domicile: str, scholarship_locs: List[str]) -> Tuple[float, List[str], List[str], bool]:
+    s_d = normalize(student_domicile)
+    sch_l = [normalize(l) for l in scholarship_locs]
+
+    if "all india" in sch_l or "all" in sch_l or s_d == "all india" or not s_d:
+        return 10.0, ["All-India national eligibility"], [], True
+
+    for loc in sch_l:
+        if s_d in loc or loc in s_d:
+            return 10.0, [f"State domicile confirmed: {student_domicile}"], [], True
+
+    return 0.0, [], [f"Restricted to domicile: {', '.join(scholarship_locs)}"], False
+
+
+def match_social_category_and_gender(student: StudentProfile, scholarship: Scholarship) -> Tuple[float, List[str], List[str], bool]:
     score = 0.0
     strengths = []
-    considerations = []
-    loc_ok = True
-    cit_ok = True
+    cons = []
+    ok = True
 
-    # Location check
-    s_state = normalize_str(student.state)
-    s_country = normalize_str(student.country)
+    # Gender check (e.g. Pragati, Kotak Kanya, Infosys STEM Stars, Santoor)
+    g_pref = scholarship.gender_preference.lower()
+    s_gen = student.gender.lower()
 
-    if "any" in norm_locs or "international" in norm_locs or "global" in norm_locs:
-        score += 8.0
-        strengths.append("Open across all regions & states")
-    elif s_state and any(s_state == l for l in norm_locs):
-        score += 8.0
-        strengths.append(f"State residency match: {student.state}")
-    elif s_country and any(s_country in l for l in norm_locs):
-        score += 7.0
-        strengths.append(f"National eligibility: {student.country}")
-    elif any(l in ["united states", "usa", "us"] for l in norm_locs) and s_country in ["united states", "usa", "us"]:
-        score += 7.0
-        strengths.append("Eligible for US students")
-    else:
-        loc_ok = False
-        considerations.append(f"Region specific to: {', '.join(scholarship.locations)}")
-
-    # Citizenship check
-    s_cit = normalize_str(student.citizenship)
-
-    if "any" in norm_citizenships:
-        score += 7.0
-        strengths.append("Open to all citizenships & visa statuses")
-    elif s_cit and any(s_cit in c or c in s_cit for c in norm_citizenships):
-        score += 7.0
-        strengths.append(f"Citizenship criteria met: {student.citizenship}")
-    elif "daca" in s_cit and any("daca" in c for c in norm_citizenships):
-        score += 7.0
-        strengths.append("DACA / Undocumented student eligible")
-    elif "permanent resident" in s_cit and any("permanent resident" in c for c in norm_citizenships):
-        score += 7.0
-        strengths.append("Permanent resident eligible")
-    else:
-        # Check if citizen requirement is strict
-        cit_ok = False
-        considerations.append(f"Citizenship requirement: {', '.join(scholarship.citizenship_requirements)}")
-
-    return score, strengths, considerations, (loc_ok and cit_ok)
-
-
-def match_need_and_demographics(
-    student: StudentProfile,
-    scholarship: Scholarship
-) -> Tuple[float, List[str], List[str]]:
-    """
-    Scores financial need & demographics alignment (max 15 pts).
-    """
-    score = 0.0
-    strengths = []
-    considerations = []
-
-    # Financial Need (max 8 pts)
-    sch_need = scholarship.financial_need.lower()
-    if sch_need == "required":
-        if student.financial_need:
-            score += 8.0
-            strengths.append("Financial need alignment (+need priority)")
-        else:
-            considerations.append("Demonstrated financial need required (FAFSA/SAI)")
-    elif sch_need == "considered":
-        if student.financial_need:
-            score += 7.0
-            strengths.append("Financial need considered favorably")
-        else:
+    if g_pref == "all":
+        score += 5.0
+    elif g_pref == "girls only":
+        if s_gen in ["female", "girl", "woman"]:
             score += 5.0
-    else:  # Not Required
-        score += 6.0
-        strengths.append("Merit-based / No financial need requirement")
+            strengths.append("Exclusive girl child / women scholarship opportunity")
+        elif s_gen == "any":
+            score += 4.0
+        else:
+            ok = False
+            cons.append("Reserved exclusively for female students")
+    elif g_pref == "specially abled":
+        if student.is_specially_abled:
+            score += 5.0
+            strengths.append("Specially abled (PwD) quota matched")
+        else:
+            ok = False
+            cons.append("Reserved for specially abled (PwD 40%+ disability) applicants")
 
-    # Demographics & Diversity (max 7 pts)
-    sch_demos = [normalize_str(d) for d in scholarship.demographics]
-    student_demos = [normalize_str(d) for d in student.demographics]
+    # Category check (SC, ST, OBC, General, EWS, Minority)
+    sch_cats = [normalize(c) for c in scholarship.social_categories]
+    s_cat = normalize(student.social_category)
 
-    if student.first_generation:
-        student_demos.append("first generation")
+    if "all categories" in sch_cats:
+        score += 5.0
+    elif s_cat in sch_cats or any(s_cat in c for c in sch_cats):
+        score += 5.0
+        strengths.append(f"Category reservation matched: {student.social_category}")
+    else:
+        ok = False
+        cons.append(f"Reserved for {', '.join(scholarship.social_categories)} categories")
 
-    matched_demos = []
-    for sd in student_demos:
-        for sch_d in sch_demos:
-            if sd in sch_d or sch_d in sd:
-                matched_demos.append(sch_d)
-                break
-
-    if matched_demos:
-        score += min(7.0, len(matched_demos) * 3.5)
-        strengths.append(f"Background match: {', '.join(set(matched_demos))}")
-    elif "general" in sch_demos or not sch_demos:
-        score += 4.0
-
-    return min(15.0, score), strengths, considerations
+    return min(10.0, score), strengths, cons, ok
 
 
-def match_deadline_urgency(scholarship: Scholarship) -> Tuple[float, List[str], List[str]]:
-    """
-    Scores deadline actionability (max 5 pts).
-    """
+def match_deadline_urgency_indian(scholarship: Scholarship) -> Tuple[float, List[str], List[str]]:
     try:
         deadline_date = datetime.strptime(scholarship.deadline, "%Y-%m-%d").date()
         days_left = (deadline_date - date.today()).days
 
         if days_left < 0:
-            return 0.0, [], [f"Deadline passed on {scholarship.deadline} (closed)"]
-        elif days_left <= 14:
-            return 3.0, [f"Expiring soon: {days_left} days left"], ["Urgent deadline"]
+            return 0.0, [], [f"Applications closed on {scholarship.deadline}"]
+        elif days_left <= 15:
+            return 3.0, [f"Closing soon: {days_left} days left"], ["Urgent deadline"]
         elif days_left <= 60:
-            return 5.0, [f"Optimal application window: {days_left} days remaining"], []
+            return 5.0, [f"Active application window: {days_left} days remaining"], []
         else:
             return 4.0, [f"Deadline: {scholarship.deadline} ({days_left} days left)"], []
     except (ValueError, TypeError):
-        return 3.0, ["Ongoing / rolling deadline"], []
+        return 3.0, ["Ongoing / Rolling scheme"], []
 
 
 class ScholarshipMatcher:
-    """Core matching engine."""
+    """Core matching engine for Indian scholarships."""
 
     def __init__(self, scholarships: List[Scholarship]):
         self.scholarships = scholarships
 
     def evaluate(self, student: StudentProfile, scholarship: Scholarship) -> MatchResult:
-        edu_score, edu_str, edu_cons, edu_ok = match_education(student.education_level, scholarship.education_levels)
-        major_score, major_str, major_cons = match_majors(student.major, scholarship.majors)
-        gpa_score, gpa_str, gpa_cons, gpa_ok = match_gpa(student.gpa, scholarship.min_gpa)
-        loc_score, loc_str, loc_cons, loc_ok = match_location_and_citizenship(student, scholarship)
-        need_score, need_str, need_cons = match_need_and_demographics(student, scholarship)
-        deadline_score, deadline_str, deadline_cons = match_deadline_urgency(scholarship)
+        edu_score, edu_str, edu_cons, edu_ok = match_education_indian(student.education_level, scholarship.education_levels)
+        stream_score, stream_str, stream_cons = match_stream_indian(student.major, scholarship.majors)
+        pct_score, pct_str, pct_cons, pct_ok = match_percentage_indian(student.percentage, scholarship.min_percentage)
+        inc_score, inc_str, inc_cons, inc_ok = match_income_indian(student.annual_family_income, scholarship.max_annual_income)
+        dom_score, dom_str, dom_cons, dom_ok = match_domicile_indian(student.state_domicile, scholarship.locations)
+        cat_score, cat_str, cat_cons, cat_ok = match_social_category_and_gender(student, scholarship)
+        dead_score, dead_str, dead_cons = match_deadline_urgency_indian(scholarship)
 
-        total_score = edu_score + major_score + gpa_score + loc_score + need_score + deadline_score
+        total_score = edu_score + stream_score + pct_score + inc_score + dom_score + cat_score + dead_score
         normalized_score = min(100, max(0, int(round(total_score))))
 
-        all_strengths = edu_str + major_str + gpa_str + loc_str + need_str + deadline_str
-        all_cons = edu_cons + major_cons + gpa_cons + loc_cons + need_cons + deadline_cons
+        all_strengths = edu_str + stream_str + pct_str + inc_str + dom_str + cat_str + dead_str
+        all_cons = edu_cons + stream_cons + pct_cons + inc_cons + dom_cons + cat_cons + dead_cons
 
-        # Eligibility threshold
-        # If hard requirements (education, gpa, location/citizenship) are broken, mark is_eligible as False
-        is_eligible = edu_ok and gpa_ok and loc_ok and (normalized_score >= 40)
+        # Hard criteria check for eligibility
+        is_eligible = edu_ok and pct_ok and inc_ok and dom_ok and cat_ok and (normalized_score >= 45)
 
         breakdown = MatchBreakdown(
             education_score=round(edu_score, 1),
-            major_score=round(major_score, 1),
-            gpa_score=round(gpa_score, 1),
-            location_score=round(loc_score, 1),
-            need_score=round(need_score, 1),
-            demographic_score=need_score,  # combined need & demographic
-            deadline_score=round(deadline_score, 1),
+            major_score=round(stream_score, 1),
+            academic_score=round(pct_score, 1),
+            income_score=round(inc_score, 1),
+            domicile_score=round(dom_score, 1),
+            category_score=round(cat_score, 1),
+            deadline_score=round(dead_score, 1),
             total_score=normalized_score,
             strengths=all_strengths,
             considerations=all_cons
@@ -315,8 +249,8 @@ class ScholarshipMatcher:
         student: StudentProfile,
         min_score: int = 0,
         eligible_only: bool = False,
-        sort_by: str = "score",  # "score", "deadline", "amount", "title"
-        limit: Optional[int] = None
+        sort_by: str = "score",
+        limit: int = None
     ) -> List[MatchResult]:
         results = [self.evaluate(student, s) for s in self.scholarships]
 
@@ -326,13 +260,12 @@ class ScholarshipMatcher:
         if min_score > 0:
             results = [r for r in results if r.match_score >= min_score]
 
-        # Sorting
         if sort_by == "score":
             results.sort(key=lambda r: (-r.match_score, r.scholarship.deadline))
-        elif sort_by == "deadline":
-            results.sort(key=lambda r: r.scholarship.deadline)
         elif sort_by == "amount":
             results.sort(key=lambda r: -r.scholarship.amount)
+        elif sort_by == "deadline":
+            results.sort(key=lambda r: r.scholarship.deadline)
         elif sort_by == "title":
             results.sort(key=lambda r: r.scholarship.title.lower())
 

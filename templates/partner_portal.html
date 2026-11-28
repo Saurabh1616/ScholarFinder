@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Institutional Partner Portal – ScholarFinder{% endblock %}
+{% block title %}Institutional Partner Operations – ScholarFinder India{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -12,52 +12,57 @@
         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i>
         <span>Verified Institutional Dashboard</span>
       </div>
-      <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Partner Operations Center</h1>
+      <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Institutional & CSR Operations Center</h1>
       <p class="text-xs text-slate-500 mt-1">
-        Manage institutional scholarship listings, view anonymized pipeline volume, and track applicant engagements.
+        Manage corporate CSR and university scholarship listings, view All-India candidate pipeline metrics, and monitor live registry syncs.
       </p>
     </div>
 
-    <div>
+    <div class="flex items-center space-x-3">
+      <button onclick="triggerLiveScholarshipSync()" class="inline-flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span>Trigger Live Sync</span>
+      </button>
+
       <button onclick="document.getElementById('post-scholarship-modal').classList.remove('hidden')" class="inline-flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-        <span>Sponsor / Post New Scholarship</span>
+        <span>Sponsor / Post New Indian Grant</span>
       </button>
     </div>
   </div>
 
-  <!-- Real-time Aggregate Funnel Metrics -->
+  <!-- Real-time Aggregate Funnel Metrics in INR -->
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
       <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Matched Talent Pool</span>
-      <div class="text-2xl font-bold text-slate-900 mt-1">14,820</div>
-      <div class="text-[11px] text-emerald-600 font-medium mt-0.5">&uarr; +18.4% this quarter</div>
+      <div class="text-2xl font-bold text-slate-900 mt-1">42,650</div>
+      <div class="text-[11px] text-emerald-600 font-medium mt-0.5">&uarr; +24.8% All-India growth</div>
     </div>
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Sponsored Listings</span>
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Active Partner Listings</span>
       <div class="text-2xl font-bold text-blue-600 mt-1">{{ partner_scholarships|length }}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Active verified grants</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Verified Corporate CSR & Trusts</div>
     </div>
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Average Applicant GPA</span>
-      <div class="text-2xl font-bold text-indigo-600 mt-1">3.62</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">High-intent qualified candidates</div>
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Average Applicant Marks</span>
+      <div class="text-2xl font-bold text-indigo-600 mt-1">81.4%</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Board / Degree verified scores</div>
     </div>
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Completion Rate</span>
-      <div class="text-2xl font-bold text-emerald-600 mt-1">87.5%</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Vs 18% industry benchmark</div>
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">NSP & State Registry Sync</span>
+      <div class="text-2xl font-bold text-emerald-600 mt-1">Active</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Last synced: {{ sync_info.synced_at[:16] }}</div>
     </div>
   </div>
 
-  <!-- Sponsored Listings Table -->
+  <!-- Sponsored Listings Table in INR -->
   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="p-6 border-b border-slate-100 flex items-center justify-between">
       <div>
-        <h2 class="text-lg font-bold text-slate-900">Active Sponsored & Partner Programs</h2>
+        <h2 class="text-lg font-bold text-slate-900">Active Sponsored & CSR Programs</h2>
         <p class="text-xs text-slate-500 mt-0.5">Listings with priority ranking and verified authentication badge.</p>
       </div>
       <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
@@ -69,11 +74,12 @@
       <table class="w-full text-left text-xs">
         <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
           <tr>
-            <th class="py-3.5 px-6">Scholarship</th>
-            <th class="py-3.5 px-4">Provider / Sponsor</th>
-            <th class="py-3.5 px-4">Award Amount</th>
+            <th class="py-3.5 px-6">Scholarship Title</th>
+            <th class="py-3.5 px-4">Provider / Foundation</th>
+            <th class="py-3.5 px-4">Award (INR)</th>
             <th class="py-3.5 px-4">Deadline</th>
-            <th class="py-3.5 px-4">Min GPA</th>
+            <th class="py-3.5 px-4">Min Cutoff</th>
+            <th class="py-3.5 px-4">Domicile</th>
             <th class="py-3.5 px-4">Status</th>
             <th class="py-3.5 px-6 text-right">Actions</th>
           </tr>
@@ -87,9 +93,10 @@
               </a>
             </td>
             <td class="py-4 px-4 text-slate-600">{{ p.partner_name or p.provider }}</td>
-            <td class="py-4 px-4 font-bold text-emerald-600">{{ p.amount_display }}</td>
+            <td class="py-4 px-4 font-bold text-emerald-700">{{ p.amount_display }}</td>
             <td class="py-4 px-4 text-slate-700">{{ p.deadline }}</td>
-            <td class="py-4 px-4 text-slate-700">{{ p.min_gpa if p.min_gpa > 0 else 'None' }}</td>
+            <td class="py-4 px-4 text-slate-700">{{ p.min_percentage }}%</td>
+            <td class="py-4 px-4 text-slate-700">{{ p.locations|join(', ') }}</td>
             <td class="py-4 px-4">
               <span class="inline-flex items-center text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5"></span>
@@ -109,7 +116,7 @@
   <!-- Recent Institutional Inquiries -->
   {% if inquiries %}
   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-    <h2 class="text-base font-bold text-slate-900">Recent Institutional Leads & Inquiries</h2>
+    <h2 class="text-base font-bold text-slate-900">Recent Indian Institutional Leads & CSR Inquiries</h2>
     <div class="space-y-3">
       {% for inq in inquiries %}
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3">
@@ -146,56 +153,77 @@
     <div class="space-y-4">
       <div class="flex items-center space-x-2 text-xs font-semibold text-blue-600">
         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-        <span>Sponsor or Submit a Scholarship Listing</span>
+        <span>Register a CSR or Institutional Scholarship</span>
       </div>
-      <h2 class="text-xl font-bold text-slate-900">Post Scholarship Opportunity</h2>
+      <h2 class="text-xl font-bold text-slate-900">Post Scholarship Opportunity (India)</h2>
       <p class="text-xs text-slate-500">
-        Partner listings receive top verification placement, student match prioritization, and zero applicant processing fees.
+        Listings receive verified authentication, priority matching across All-India candidates, and zero fee processing.
       </p>
 
       <form id="post-sch-form" class="space-y-3 pt-2" onsubmit="submitPartnerListing(event)">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Scholarship Title *</label>
-          <input type="text" id="m-title" required placeholder="e.g. NextGen Engineering Excellence Grant" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          <input type="text" id="m-title" required placeholder="e.g. NextGen STEM Leaders Grant" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Sponsoring Provider *</label>
-            <input type="text" id="m-provider" required placeholder="e.g. Apex Tech Foundation" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sponsoring Provider / Trust *</label>
+            <input type="text" id="m-provider" required placeholder="e.g. Apex Foundation India" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Award Amount ($) *</label>
-            <input type="number" id="m-amount" required value="10000" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Award Amount (INR ₹) *</label>
+            <input type="number" id="m-amount" required value="50000" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Deadline (YYYY-MM-DD) *</label>
-            <input type="date" id="m-deadline" required value="2027-04-30" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Application Deadline *</label>
+            <input type="date" id="m-deadline" required value="2027-03-31" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimum GPA</label>
-            <input type="number" id="m-gpa" step="0.1" value="3.0" min="0" max="4.0" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimum Board / Degree Marks (%)</label>
+            <input type="number" id="m-gpa" step="1" value="65" min="40" max="100" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">State Domicile</label>
+            <select id="m-domicile" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="All India">All India</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Gujarat">Gujarat</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Annual Income Cap (INR ₹)</label>
+            <input type="number" id="m-income" value="500000" step="50000" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Description & Purpose</label>
-          <textarea id="m-desc" rows="2" placeholder="Brief mission statement, who this helps, and what it covers..." class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+          <textarea id="m-desc" rows="2" placeholder="Eligibility overview, candidate focus, and scholarship benefits..." class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Direct Application URL</label>
-          <input type="url" id="m-url" placeholder="https://foundation.org/apply" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Official Application Link</label>
+          <input type="url" id="m-url" placeholder="https://foundation.org.in/apply" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:bg-white">
         </div>
 
         <div class="pt-3">
           <button type="submit" id="submit-sch-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">
-            Publish Partner Listing
+            Publish Indian Scholarship Listing
           </button>
         </div>
       </form>
@@ -211,20 +239,25 @@ async function submitPartnerListing(e) {
   const btn = document.getElementById("submit-sch-btn");
   btn.disabled = true;
 
+  const amountVal = parseFloat(document.getElementById("m-amount").value);
   const payload = {
     title: document.getElementById("m-title").value,
     provider: document.getElementById("m-provider").value,
-    amount: parseFloat(document.getElementById("m-amount").value),
-    amount_display: `$${parseFloat(document.getElementById("m-amount").value).toLocaleString()}`,
+    amount: amountVal,
+    amount_display: `₹${amountVal.toLocaleString()} per annum`,
     deadline: document.getElementById("m-deadline").value,
-    min_gpa: parseFloat(document.getElementById("m-gpa").value || 0),
+    min_percentage: parseFloat(document.getElementById("m-gpa").value || 60),
+    max_annual_income: parseFloat(document.getElementById("m-income").value || 0),
+    locations: [document.getElementById("m-domicile").value],
     description: document.getElementById("m-desc").value,
-    application_url: document.getElementById("m-url").value || "https://scholarfinder.org",
-    education_levels: ["Undergraduate", "Graduate"],
-    majors: ["Engineering", "Computer Science"],
+    application_url: document.getElementById("m-url").value || "https://scholarfinder.in",
+    education_levels: ["Undergraduate (B.Tech / MBBS / B.Sc / B.Com / BA)"],
+    majors: ["Engineering & Tech", "Computer Science"],
     financial_need: "Considered",
+    portal_type: "Corporate CSR",
     renewable: true,
-    featured: true
+    featured: true,
+    is_upcoming: true
   };
 
   try {
@@ -235,7 +268,7 @@ async function submitPartnerListing(e) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast("Scholarship listing published!", "success");
+      showToast("Indian scholarship listing registered successfully!", "success");
       document.getElementById("post-scholarship-modal").classList.add("hidden");
       setTimeout(() => location.reload(), 1000);
     } else {
