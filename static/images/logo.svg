@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="sf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="url(#sf-grad)" />
+  <g fill="#ffffff" transform="translate(40, 45) scale(0.6)">
+    <!-- Graduation Cap & Compass elements -->
+    <path d="M100 20 L10 70 L100 120 L190 70 Z" />
+    <path d="M40 90 L40 140 C40 160 160 160 160 140 L160 90" stroke="#ffffff" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="14" fill="#fbbf24" />
+  </g>
+</svg>

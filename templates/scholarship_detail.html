@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}{{ scholarship.title }} – ScholarFinder{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  
+  <!-- Back navigation & breadcrumbs -->
+  <div class="flex items-center space-x-2 text-xs text-slate-500">
+    <a href="{{ url_for('index') }}" class="hover:text-blue-600 transition">&larr; Back to Directory</a>
+    <span>/</span>
+    <span class="text-slate-800 font-medium truncate">{{ scholarship.title }}</span>
+  </div>
+
+  <!-- Header Card -->
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 relative overflow-hidden">
+    
+    {% if scholarship.is_partner_sponsored %}
+    <div class="inline-flex items-center space-x-1.5 bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full mb-4">
+      <i data-lucide="badge-check" class="w-4 h-4 text-blue-600"></i>
+      <span>Verified Institutional Partner: {{ scholarship.partner_name or scholarship.provider }}</span>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+      
+      <div class="space-y-3 flex-1">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          Offered by {{ scholarship.provider }}
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          {{ scholarship.title }}
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
+          {{ scholarship.description }}
+        </p>
+      </div>
+
+      <!-- Award Amount Card -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center md:w-72 flex flex-col justify-between">
+        <div>
+          <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Total Award Value</span>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">
+            {{ scholarship.amount_display }}
+          </div>
+          {% if scholarship.renewable %}
+          <div class="text-[11px] font-bold text-emerald-700 bg-emerald-100/60 inline-block px-2.5 py-0.5 rounded-full mt-1.5">
+            Renewable Annually
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200 space-y-2">
+          <a 
+            href="{{ scholarship.application_url }}" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="w-full inline-flex items-center justify-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 rounded-xl shadow transition"
+          >
+            <span>Apply on Official Portal</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+
+          <button 
+            onclick="toggleTrackScholarship('{{ scholarship.id }}')" 
+            class="w-full inline-flex items-center justify-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs py-2.5 rounded-xl transition"
+          >
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            <span>Add to Application Tracker</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Deadline Banner -->
+    <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div class="flex items-center space-x-2 text-slate-700 font-medium">
+        <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+        <span>Application Deadline: <strong>{{ scholarship.deadline }}</strong></span>
+        {% if scholarship.days_remaining is not none %}
+          {% if scholarship.days_remaining < 0 %}
+          <span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold">Past Deadline</span>
+          {% elif scholarship.days_remaining <= 14 %}
+          <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold urgent-badge">{{ scholarship.days_remaining }} days left (Urgent)</span>
+          {% else %}
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">{{ scholarship.days_remaining }} days remaining</span>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="text-[11px] text-slate-500">
+        ScholarFinder Guarantee: Discovery is 100% free. No hidden fees or paywalls.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Eligibility Breakdown & Requirements Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    
+    <!-- Left Column: Eligibility Matrix -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex items-center space-x-2 pb-3 border-b border-slate-100">
+        <i data-lucide="check-square-2" class="w-5 h-5 text-blue-600"></i>
+        <h2 class="text-lg font-bold text-slate-900">Eligibility Criteria</h2>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        
+        <div>
+          <span class="text-slate-400 block font-medium">Education Level(s)</span>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            {% for edu in scholarship.education_levels %}
+            <span class="bg-slate-100 text-slate-800 font-semibold px-2.5 py-1 rounded-lg">{{ edu }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <span class="text-slate-400 block font-medium">Eligible Majors & Disciplines</span>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            {% for major in scholarship.majors %}
+            <span class="bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded-lg">{{ major }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-slate-400 block font-medium">Minimum GPA</span>
+            <span class="font-bold text-slate-800 text-sm mt-0.5 block">
+              {{ scholarship.min_gpa if scholarship.min_gpa > 0 else 'No minimum cutoff' }}
+            </span>
+          </div>
+
+          <div>
+            <span class="text-slate-400 block font-medium">Financial Need</span>
+            <span class="font-bold text-slate-800 text-sm mt-0.5 block">
+              {{ scholarship.financial_need }}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-slate-400 block font-medium">Eligible Regions / States</span>
+            <span class="font-semibold text-slate-800 mt-0.5 block">
+              {{ scholarship.locations|join(", ") }}
+            </span>
+          </div>
+
+          <div>
+            <span class="text-slate-400 block font-medium">Citizenship / Residency</span>
+            <span class="font-semibold text-slate-800 mt-0.5 block">
+              {{ scholarship.citizenship_requirements|join(", ") }}
+            </span>
+          </div>
+        </div>
+
+        {% if scholarship.demographics %}
+        <div>
+          <span class="text-slate-400 block font-medium">Target Backgrounds & Affiliations</span>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            {% for demo in scholarship.demographics %}
+            <span class="bg-purple-50 text-purple-800 font-semibold px-2.5 py-1 rounded-lg">{{ demo }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Right Column: Required Documents Checklist -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex items-center space-x-2 pb-3 border-b border-slate-100">
+        <i data-lucide="file-text" class="w-5 h-5 text-indigo-600"></i>
+        <h2 class="text-lg font-bold text-slate-900">Application Checklist</h2>
+      </div>
+
+      <p class="text-xs text-slate-600">
+        Have these materials prepared before visiting the official application portal:
+      </p>
+
+      <ul class="space-y-3 text-xs">
+        {% for req in scholarship.requirements %}
+        <li class="flex items-start space-x-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
+          <i data-lucide="circle-dot" class="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0"></i>
+          <div>
+            <span class="font-bold text-slate-800">{{ req }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+        <div class="font-bold flex items-center space-x-1.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-amber-700"></i>
+          <span>Scholarship Security Advisory</span>
+        </div>
+        <p class="text-[11px] text-amber-800 leading-relaxed">
+          ScholarFinder verifies authentic scholarship providers. Legitimate programs will NEVER ask you to pay an application fee or provide sensitive banking credentials.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Related Scholarships -->
+  {% if related %}
+  <div class="pt-6">
+    <h3 class="text-xl font-bold text-slate-900 mb-4">Related Scholarships</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for rel in related %}
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 card-hover shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400 truncate">{{ rel.provider }}</div>
+          <h4 class="text-sm font-bold text-slate-900 mt-1 hover:text-blue-600 transition">
+            <a href="{{ url_for('scholarship_detail', scholarship_id=rel.id) }}">{{ rel.title }}</a>
+          </h4>
+          <div class="text-xs font-extrabold text-emerald-600 mt-2">{{ rel.amount_display }}</div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>{{ rel.deadline }}</span>
+          <a href="{{ url_for('scholarship_detail', scholarship_id=rel.id) }}" class="text-blue-600 font-semibold hover:underline">View &rarr;</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

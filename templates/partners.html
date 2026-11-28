@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Institutional Partnerships & Revenue Model – ScholarFinder{% endblock %}
+
+{% block content %}
+<div class="space-y-16 py-12">
+  
+  <!-- Hero Section -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+    <div class="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full">
+      <i data-lucide="building" class="w-3.5 h-3.5 text-indigo-600"></i>
+      <span>Sustainable Social Enterprise Business Model</span>
+    </div>
+
+    <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
+      Empowering Donors and Universities While Keeping Discovery <span class="text-blue-600">100% Free for Students</span>.
+    </h1>
+
+    <p class="text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+      Predatory paywalls and data brokers harm students. ScholarFinder is sustained exclusively through institutional partnerships with universities, corporate foundations, and philanthropic trusts who sponsor high-yield talent outreach.
+    </p>
+
+    <div class="pt-2 flex items-center justify-center space-x-4">
+      <a href="#inquire" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-lg shadow-blue-500/25 transition">
+        Become an Institutional Partner
+      </a>
+      <a href="{{ url_for('partner_portal') }}" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-5 py-3 rounded-xl border border-slate-300 shadow-sm transition">
+        Explore Partner Portal Demo &rarr;
+      </a>
+    </div>
+  </section>
+
+  <!-- The Two-Sided Value Equation -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      
+      <!-- For Students -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">For Students: Free Forever</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Students never pay a subscription fee, application surcharge, or premium search tax. We protect student privacy by never selling individually identifiable data.
+        </p>
+        <ul class="space-y-2 text-xs text-slate-700">
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+            <span>Unrestricted access to all 36+ verified scholarship databases</span>
+          </li>
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+            <span>Instant smart matching engine with scoring explanations</span>
+          </li>
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+            <span>Local deadline tracking with zero advertising spam</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- For Institutions -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+          <i data-lucide="landmark" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">For Institutions: High-Yield Pipeline</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Scholarship providers often face low completion rates and applicant mismatch. We provide targeted outreach and verified applicant pipelines.
+        </p>
+        <ul class="space-y-2 text-xs text-slate-700">
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
+            <span>Reach eligible candidates matched to your specific GPA & major cutoffs</span>
+          </li>
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
+            <span>FERPA-compliant anonymized talent pool analytics</span>
+          </li>
+          <li class="flex items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>
+            <span>Verified partner trust badge and featured visibility</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Partnership Tiers (Revenue Model) -->
+  <section id="tiers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="text-center max-w-2xl mx-auto">
+      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Institutional Partnership Tiers</h2>
+      <p class="text-xs text-slate-500 mt-1">Flexible programs designed for non-profit foundations, corporate social responsibility, and major universities.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Tier 1: Verified Partner -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between space-y-6">
+        <div>
+          <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Tier 1</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">Verified Partner</h3>
+          <div class="mt-4 flex items-baseline">
+            <span class="text-3xl font-extrabold text-slate-900">$2,500</span>
+            <span class="text-xs text-slate-500 ml-1.5 font-medium">/ year</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+            Ideal for regional foundations and independent trusts looking to authenticate their listings and boost genuine completions.
+          </p>
+
+          <ul class="mt-6 space-y-2.5 text-xs text-slate-700">
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Official "Verified Partner" Trust Badge</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Direct application portal redirection</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Quarterly applicant engagement summary</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="#inquire" class="w-full block text-center bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-3 rounded-xl transition">
+          Inquire for Tier 1
+        </a>
+      </div>
+
+      <!-- Tier 2: Talent Pipeline Sponsor (Featured) -->
+      <div class="bg-gradient-to-b from-blue-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl flex flex-col justify-between space-y-6 relative border-2 border-blue-500">
+        <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+          Most Popular
+        </div>
+
+        <div>
+          <span class="text-xs uppercase font-bold text-blue-300 tracking-wider">Tier 2</span>
+          <h3 class="text-xl font-bold text-white mt-1">Talent Pipeline Sponsor</h3>
+          <div class="mt-4 flex items-baseline">
+            <span class="text-3xl font-extrabold text-white">$10,000</span>
+            <span class="text-xs text-blue-200 ml-1.5 font-medium">/ year</span>
+          </div>
+          <p class="text-xs text-blue-100 mt-3 leading-relaxed">
+            For corporate diversity programs, tech giants, and healthcare systems wanting to cultivate specialized future talent pools.
+          </p>
+
+          <ul class="mt-6 space-y-2.5 text-xs text-blue-100">
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
+              <span>Everything in Verified Partner</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
+              <span>Priority Placement in Match Wizard results</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
+              <span>Advanced demographic & major candidate analytics</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-400"></i>
+              <span>Dedicated Partner Portal Dashboard</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="#inquire" class="w-full block text-center bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold py-3 rounded-xl shadow-lg transition">
+          Inquire for Tier 2
+        </a>
+      </div>
+
+      <!-- Tier 3: Custom Program Co-Design -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between space-y-6">
+        <div>
+          <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Tier 3</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">Custom Co-Design</h3>
+          <div class="mt-4 flex items-baseline">
+            <span class="text-3xl font-extrabold text-slate-900">$25,000+</span>
+            <span class="text-xs text-slate-500 ml-1.5 font-medium">/ program</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+            Turnkey creation of branded national or international scholarship competitions with criteria design and outreach execution.
+          </p>
+
+          <ul class="mt-6 space-y-2.5 text-xs text-slate-700">
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Custom eligibility rules & essay guidelines</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Targeted campus recruitment outreach</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>Dedicated Account Manager & review toolkit</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="#inquire" class="w-full block text-center bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-3 rounded-xl transition">
+          Inquire for Tier 3
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Lead Submission Form -->
+  <section id="inquire" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-6">
+      <div class="text-center space-y-2">
+        <h2 class="text-2xl font-bold text-slate-900">Partner With ScholarFinder</h2>
+        <p class="text-xs text-slate-500">
+          Our team responds within 24 business hours to set up your partnership onboarding and dashboard.
+        </p>
+      </div>
+
+      <form id="partner-inquiry-form" class="space-y-4" onsubmit="submitPartnerInquiry(event)">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution / Foundation Name *</label>
+            <input type="text" id="p-institution" required placeholder="e.g. Stanford University, Gates Trust" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Name *</label>
+            <input type="text" id="p-contact" required placeholder="e.g. Dr. Eleanor Vance" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Official Work Email *</label>
+            <input type="email" id="p-email" required placeholder="name@institution.edu" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Institution Type</label>
+            <select id="p-type" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="University / College">University / College</option>
+              <option value="Corporate Foundation">Corporate Foundation / CSR</option>
+              <option value="Non-Profit / Charity">Non-Profit Foundation</option>
+              <option value="Private Donor Endowment">Private Donor Endowment</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Partnership Tier</label>
+            <select id="p-tier" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="Tier 2: Talent Pipeline Sponsor ($10,000/yr)">Tier 2: Talent Pipeline Sponsor ($10,000/yr)</option>
+              <option value="Tier 1: Verified Partner ($2,500/yr)">Tier 1: Verified Partner ($2,500/yr)</option>
+              <option value="Tier 3: Custom Program Co-Design ($25,000+/yr)">Tier 3: Custom Program Co-Design ($25,000+/yr)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Annual Scholarship Budget</label>
+            <select id="p-budget" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="$10,000 - $50,000">$10,000 - $50,000</option>
+              <option value="$50,000 - $250,000">$50,000 - $250,000</option>
+              <option value="$250,000 - $1M+">$250,000 - $1,000,000+</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Goals & Message (Optional)</label>
+          <textarea id="p-message" rows="3" placeholder="Tell us about the target student demographics, academic majors, or goals of your scholarship program..." class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" id="partner-btn" class="w-full inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Submit Institutional Inquiry</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function submitPartnerInquiry(e) {
+  e.preventDefault();
+  const btn = document.getElementById("partner-btn");
+  btn.disabled = true;
+
+  const payload = {
+    institution_name: document.getElementById("p-institution").value,
+    contact_name: document.getElementById("p-contact").value,
+    contact_email: document.getElementById("p-email").value,
+    institution_type: document.getElementById("p-type").value,
+    partnership_tier: document.getElementById("p-tier").value,
+    estimated_scholarship_budget: document.getElementById("p-budget").value,
+    message: document.getElementById("p-message").value
+  };
+
+  try {
+    const res = await fetch("/api/partners/inquire", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast("Thank you! Your partnership inquiry has been received.", "success");
+      document.getElementById("partner-inquiry-form").reset();
+    } else {
+      alert("Submission error: " + (data.error || "Please verify all fields"));
+    }
+  } catch (err) {
+    alert("Connection error. Please try again.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

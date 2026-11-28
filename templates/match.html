@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Scholarship Match Wizard – ScholarFinder{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  
+  <!-- Header -->
+  <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+    <div class="inline-flex items-center space-x-1.5 bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i>
+      <span>60-Second Intelligent Matching Engine</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+      Find Scholarships Made For <span class="text-blue-600">Your Story</span>
+    </h1>
+    <p class="text-sm text-slate-600">
+      Fill in your academic profile below. Our multi-variable algorithm instantly scores every scholarship on GPA, major, education level, residency, and financial need.
+    </p>
+  </div>
+
+  <!-- Wizard Form Card -->
+  <div id="wizard-container" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 mb-10">
+    <form id="match-form" class="space-y-8" onsubmit="handleMatchSubmit(event)">
+      
+      <!-- Step 1: Academic Level & GPA -->
+      <div>
+        <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+          <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="text-base font-bold text-slate-900">Academic Standing & GPA</h2>
+        </div>
+        
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Education Level</label>
+            <select id="student-education" required class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="Undergraduate">Undergraduate (Freshman - Senior)</option>
+              <option value="High School Senior">High School Senior (Entering College)</option>
+              <option value="Graduate">Graduate (Master's Degree)</option>
+              <option value="Doctoral">Doctoral / PhD Candidate</option>
+              <option value="Community College">Community College / Transfer Student</option>
+              <option value="Vocational">Vocational / Trade School</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5 flex justify-between">
+              <span>Cumulative GPA (4.0 Scale)</span>
+              <span id="gpa-display" class="font-bold text-blue-600">3.50</span>
+            </label>
+            <div class="flex items-center space-x-3">
+              <input 
+                type="range" 
+                id="student-gpa" 
+                min="2.0" 
+                max="4.0" 
+                step="0.05" 
+                value="3.50" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                oninput="document.getElementById('gpa-display').textContent = parseFloat(this.value).toFixed(2)"
+              >
+              <input 
+                type="number" 
+                id="student-gpa-input" 
+                min="0.0" 
+                max="4.0" 
+                step="0.01" 
+                value="3.50" 
+                class="w-20 py-1.5 px-2 text-center text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg"
+                oninput="document.getElementById('student-gpa').value = this.value; document.getElementById('gpa-display').textContent = parseFloat(this.value).toFixed(2)"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Field of Study & Major -->
+      <div>
+        <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+          <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+          <h2 class="text-base font-bold text-slate-900">Major & Academic Field</h2>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Primary Major / Discipline</label>
+            <select id="student-major" required class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="Computer Science">Computer Science / Software Engineering</option>
+              <option value="Data Science">Data Science / Artificial Intelligence</option>
+              <option value="Engineering">Engineering (Mechanical, Electrical, Civil)</option>
+              <option value="Nursing">Nursing / Pre-Med / Healthcare</option>
+              <option value="Business">Business Administration / Finance / Economics</option>
+              <option value="Natural Sciences">Biology / Chemistry / Physics / Math</option>
+              <option value="Arts">Fine Arts / Graphic Design / Media</option>
+              <option value="Social Sciences">Psychology / Sociology / Political Science / Law</option>
+              <option value="All Majors">Undeclared / General Education</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Minimum Target Award ($)</label>
+            <select id="student-target-award" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="0">Any Award Amount ($1,000+)</option>
+              <option value="5000">$5,000+ Major Grants</option>
+              <option value="10000">$10,000+ High-Impact</option>
+              <option value="25000">$25,000+ Full Tuition / Ride</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Location & Citizenship -->
+      <div>
+        <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+          <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="text-base font-bold text-slate-900">Location & Citizenship Status</h2>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Country of Study / Residence</label>
+            <select id="student-country" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="United States">United States</option>
+              <option value="Canada">Canada</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Germany">Germany / Europe</option>
+              <option value="International">Other / International</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">State of Legal Residence</label>
+            <select id="student-state" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="">National / Any State</option>
+              <option value="California">California</option>
+              <option value="Texas">Texas</option>
+              <option value="New York">New York</option>
+              <option value="Florida">Florida</option>
+              <option value="Illinois">Illinois</option>
+              <option value="Washington">Washington</option>
+              <option value="Other">Other State</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Citizenship Status</label>
+            <select id="student-citizenship" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white">
+              <option value="US Citizen">US Citizen</option>
+              <option value="Permanent Resident">Permanent Resident (Green Card)</option>
+              <option value="DACA Eligible">DACA Eligible / Dreamer / Undocumented</option>
+              <option value="International">International Student (F-1 / J-1)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Financial Need & Demographic Affiliations -->
+      <div>
+        <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+          <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+          <h2 class="text-base font-bold text-slate-900">Financial Need & Background</h2>
+        </div>
+
+        <div class="mt-4 space-y-4">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition cursor-pointer">
+              <input type="checkbox" id="student-need" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+              <div>
+                <span class="block text-xs font-bold text-slate-800">Demonstrated Financial Need</span>
+                <span class="block text-[11px] text-slate-500">Pell Grant eligible or lower-income bracket (FAFSA/SAI)</span>
+              </div>
+            </label>
+
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition cursor-pointer">
+              <input type="checkbox" id="student-first-gen" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+              <div>
+                <span class="block text-xs font-bold text-slate-800">First-Generation College Student</span>
+                <span class="block text-[11px] text-slate-500">First in your immediate family to attend a four-year college</span>
+              </div>
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Select All Demographics & Communities That Apply (Optional):</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Women in STEM" class="rounded text-blue-600">
+                <span>Women in STEM</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Hispanic / Latino" class="rounded text-blue-600">
+                <span>Hispanic / Latino</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Black / African American" class="rounded text-blue-600">
+                <span>Black / African Am.</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Asian American" class="rounded text-blue-600">
+                <span>Asian / Pacific Isl.</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Native American" class="rounded text-blue-600">
+                <span>Native American</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="LGBTQ+" class="rounded text-blue-600">
+                <span>LGBTQ+</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Military / Veteran" class="rounded text-blue-600">
+                <span>Veteran / Military</span>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
+                <input type="checkbox" name="demographics" value="Students with Disabilities" class="rounded text-blue-600">
+                <span>Disability / Access</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="pt-4 flex justify-end">
+        <button 
+          type="submit" 
+          id="match-submit-btn" 
+          class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition"
+        >
+          <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
+          <span>Calculate My Matches Now</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading State -->
+  <div id="matching-loading" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 mb-10">
+    <div class="inline-block animate-spin w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full mb-4"></div>
+    <h3 class="text-lg font-bold text-slate-900">Analyzing 36+ Scholarships Across All Criteria...</h3>
+    <p class="text-xs text-slate-500 mt-1">Cross-referencing GPA minimums, major relevance, citizenship, residency, and deadline urgency.</p>
+  </div>
+
+  <!-- Results Section -->
+  <div id="results-container" class="hidden space-y-6">
+    
+    <!-- Results Metric Banner -->
+    <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Match Report Generated</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1" id="match-headline">We found 24 tailored scholarships!</h2>
+          <p class="text-xs text-blue-100 mt-1">Ranked by overall compatibility score.</p>
+        </div>
+        <div class="flex items-center space-x-4 bg-white/10 px-5 py-3 rounded-2xl backdrop-blur-md">
+          <div class="text-center">
+            <div class="text-2xl font-bold" id="metric-potential-funding">$185,000</div>
+            <div class="text-[10px] text-blue-200 uppercase font-semibold">Potential Funding</div>
+          </div>
+          <div class="w-px h-8 bg-white/20"></div>
+          <div class="text-center">
+            <div class="text-2xl font-bold" id="metric-top-matches">8</div>
+            <div class="text-[10px] text-blue-200 uppercase font-semibold">High Matches (80%+)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Toggles -->
+      <div class="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div class="flex items-center space-x-4">
+          <label class="inline-flex items-center space-x-2 cursor-pointer font-medium">
+            <input type="checkbox" id="toggle-eligible-only" class="rounded text-blue-500 focus:ring-0" checked onchange="filterMatchedCards()">
+            <span>Show 100% Eligible Only</span>
+          </label>
+        </div>
+
+        <button onclick="scrollToWizard()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">
+          &larr; Modify My Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- Matched Cards List -->
+    <div id="matched-cards-list" class="space-y-4">
+      <!-- Populated via matcher.js -->
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/matcher.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found – ScholarFinder{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto text-center py-24 px-4 space-y-4">
+  <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+    <i data-lucide="compass" class="w-8 h-8"></i>
+  </div>
+  <h1 class="text-3xl font-extrabold text-slate-900">404 – Opportunity Not Found</h1>
+  <p class="text-xs text-slate-600">The scholarship page or resource you are looking for may have moved or closed.</p>
+  <div class="pt-2">
+    <a href="{{ url_for('index') }}" class="inline-flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition shadow">
+      <span>Return to Directory</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
