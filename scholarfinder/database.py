@@ -1,6 +1,6 @@
 """
 ScholarFinder Database & Repository - Indian Ecosystem
-Handles SQLite persistence for Indian scholarships, partner submissions, and sync logs.
+Handles SQLite persistence with automatic Serverless / Vercel /tmp support.
 """
 
 import sqlite3
@@ -9,22 +9,42 @@ import os
 from typing import List, Optional, Dict, Any
 from .models import Scholarship, PartnerInquiry
 
-DB_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "scholarfinder.db")
 SEED_JSON_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "scholarships.json")
 
 
+def get_db_path() -> str:
+    """Returns the writable database path, using /tmp in Vercel/serverless environments."""
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        tmp_dir = "/tmp" if os.name != "nt" else os.environ.get("TEMP", os.environ.get("TMP", "C:\\temp"))
+        return os.path.join(tmp_dir, "scholarfinder.db")
+    
+    local_data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+    try:
+        os.makedirs(local_data_dir, exist_ok=True)
+        test_file = os.path.join(local_data_dir, ".write_test")
+        with open(test_file, "w") as f:
+            f.write("1")
+        os.remove(test_file)
+        return os.path.join(local_data_dir, "scholarfinder.db")
+    except (OSError, IOError, PermissionError):
+        tmp_dir = "/tmp" if os.name != "nt" else os.environ.get("TEMP", os.environ.get("TMP", "C:\\temp"))
+        return os.path.join(tmp_dir, "scholarfinder.db")
+
+
 def get_db_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_FILE)
+    db_file = get_db_path()
+    os.makedirs(os.path.dirname(db_file), exist_ok=True)
+    conn = sqlite3.connect(db_file)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db(force_reseed: bool = False):
-    os.makedirs(os.path.dirname(DB_FILE), exist_ok=True)
+    db_file = get_db_path()
+    os.makedirs(os.path.dirname(db_file), exist_ok=True)
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Drop old tables if force_reseed
     if force_reseed:
         cursor.execute("DROP TABLE IF EXISTS scholarships")
         cursor.execute("DROP TABLE IF EXISTS partner_inquiries")
@@ -89,7 +109,7 @@ def init_db(force_reseed: bool = False):
 
     conn.commit()
 
-    # Seed scholarships from data/scholarships.json
+    # Seed scholarships from data/scholarships.json if empty or reseeded
     cursor.execute("SELECT COUNT(*) as count FROM scholarships")
     count = cursor.fetchone()["count"]
     if (count == 0 or force_reseed) and os.path.exists(SEED_JSON_PATH):

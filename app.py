@@ -30,12 +30,19 @@ from scholarfinder import (
 )
 from config import Config
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+    static_url_path="/static"
+)
 app.config.from_object(Config)
 
 # Initialize database on startup with Indian schema and seed
 with app.app_context():
-    init_db(force_reseed=True)
+    init_db(force_reseed=False)
 
 
 # -------------------------------------------------------------
