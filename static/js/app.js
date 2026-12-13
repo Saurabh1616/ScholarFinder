@@ -202,20 +202,20 @@ async function quickViewScholarship(schId) {
 
   content.innerHTML = `
     <div class="space-y-4">
-      <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500">
+      <div class="flex items-center gap-2 text-sm text-slate-500 pr-8">
         <span>${sch.provider}</span>
-        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${sch.portal_type}</span>
-        ${sch.is_upcoming ? '<span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">Upcoming</span>' : ''}
+        <span>&middot;</span><span>${sch.portal_type}</span>
+        ${sch.is_upcoming ? '<span class="text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">Upcoming</span>' : ''}
       </div>
 
-      <h2 class="text-2xl font-bold text-slate-900">${sch.title}</h2>
+      <h2 class="text-2xl font-semibold text-slate-900">${sch.title}</h2>
 
       <div class="flex flex-wrap items-center gap-3">
-        <span class="text-xl font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
+        <span class="text-lg font-semibold text-slate-900">
           ${sch.amount_display}
         </span>
-        <span class="text-xs text-slate-600 font-medium">
-          Application Deadline: <strong>${sch.deadline}</strong>
+        <span class="text-sm text-slate-500">
+          Due ${sch.deadline}
         </span>
       </div>
 
@@ -243,20 +243,20 @@ async function quickViewScholarship(schId) {
       </div>
 
       <div class="pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold text-slate-700 block mb-2">Mandatory Application Documents</span>
+        <span class="text-sm font-medium text-slate-900 block mb-2">Documents needed</span>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
           ${sch.requirements.map(r => `<li>${r}</li>`).join("")}
         </ul>
       </div>
 
       <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
-        <button onclick="toggleTrackScholarship('${sch.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5">
+        <button onclick="toggleTrackScholarship('${sch.id}')" class="text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 h-10 px-4 rounded-md transition inline-flex items-center gap-1.5">
           <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
-          <span>Save to My Tracker</span>
+          <span>Save</span>
         </button>
 
-        <a href="/scholarship/${sch.id}" class="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl transition shadow">
-          Full Details & Apply on Portal &rarr;
+        <a href="/scholarship/${sch.id}" class="text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 h-10 px-5 rounded-md transition inline-flex items-center">
+          View details &rarr;
         </a>
       </div>
     </div>
@@ -293,7 +293,7 @@ function toggleTrackScholarship(schId, btnElement = null) {
   if (existingIndex >= 0) {
     tracked.splice(existingIndex, 1);
     saveTrackedScholarships(tracked);
-    showToast("Removed from Application Tracker", "info");
+    showToast("Removed from your tracker", "info");
     updateButtonTrackState(schId, false);
   } else {
     const sch = allScholarships.find(s => s.id === schId);
@@ -307,7 +307,7 @@ function toggleTrackScholarship(schId, btnElement = null) {
       added_at: new Date().toISOString()
     });
     saveTrackedScholarships(tracked);
-    showToast("Added to your Indian Application Tracker!", "success");
+    showToast("Saved to your tracker", "success");
     updateButtonTrackState(schId, true);
   }
 }
@@ -316,11 +316,11 @@ function updateButtonTrackState(schId, isTracked) {
   const cards = document.querySelectorAll(`.scholarship-card[data-id="${schId}"] .track-btn`);
   cards.forEach(btn => {
     if (isTracked) {
-      btn.classList.add("bg-emerald-600", "text-white");
-      btn.classList.remove("bg-emerald-50", "text-emerald-700");
+      btn.classList.add("bg-slate-900", "text-white", "border-slate-900");
+      btn.classList.remove("bg-white", "text-slate-600");
     } else {
-      btn.classList.remove("bg-emerald-600", "text-white");
-      btn.classList.add("bg-emerald-50", "text-emerald-700");
+      btn.classList.remove("bg-slate-900", "text-white", "border-slate-900");
+      btn.classList.add("bg-white", "text-slate-600");
     }
   });
 }
