@@ -5,7 +5,7 @@
 {% block content %}
 <!-- Hero -->
 <section class="relative overflow-hidden">
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 [background-image:radial-gradient(#d4d3cf_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)] opacity-60"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(var(--neutral-300))_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)] opacity-60"></div>
   <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16 sm:pt-28">
     <div class="max-w-3xl">
       <a href="#directory" class="inline-flex items-center gap-2 text-[13px] text-slate-600 bg-white border border-slate-200 rounded-full pl-2 pr-3 py-1 hover:border-slate-300 transition">
@@ -236,8 +236,8 @@
 </section>
 
 <!-- Quick View Modal Container -->
-<div id="quick-view-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-white rounded-xl max-w-2xl w-full p-6 sm:p-8 modal-enter shadow-2xl relative max-h-[90vh] overflow-y-auto">
+<div id="quick-view-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white border border-slate-200 rounded-xl max-w-2xl w-full p-6 sm:p-8 modal-enter shadow-2xl relative max-h-[90vh] overflow-y-auto">
     <button onclick="closeQuickView()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 rounded-lg">
       <i data-lucide="x" class="w-5 h-5"></i>
     </button>

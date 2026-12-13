@@ -14,17 +14,45 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // One accent (cobalt) + warm neutrals. blue/indigo/purple/violet all map to the accent so every page stays on-palette.
-    const accent = { 50:'#f0f4ff', 100:'#e0e8ff', 200:'#c2d1ff', 300:'#94acff', 400:'#5f7fff', 500:'#3a5bff', 600:'#2443f0', 700:'#1b34cc', 800:'#1a2ea3', 900:'#1b2b80', 950:'#121a4d' };
-    const neutral = { 50:'#fafaf9', 100:'#f4f4f2', 200:'#e7e6e3', 300:'#d4d3cf', 400:'#a3a29d', 500:'#73726d', 600:'#57564f', 700:'#3f3e39', 800:'#262522', 900:'#171714', 950:'#0c0c0a' };
+    // Every palette is a CSS variable; dark mode reverses each scale (50<->950, 100<->900...), so all pages flip without per-element dark: classes.
+    const shades = ['50','100','200','300','400','500','600','700','800','900','950'];
+    const palettes = {
+      accent:  ['#f0f4ff','#e0e8ff','#c2d1ff','#94acff','#5f7fff','#3a5bff','#2443f0','#1b34cc','#1a2ea3','#1b2b80','#121a4d'],
+      neutral: ['#fafaf9','#f4f4f2','#e7e6e3','#d4d3cf','#a3a29d','#73726d','#57564f','#3f3e39','#262522','#171714','#0c0c0a'],
+      emerald: ['#ecfdf5','#d1fae5','#a7f3d0','#6ee7b7','#34d399','#10b981','#059669','#047857','#065f46','#064e3b','#022c22'],
+      amber:   ['#fffbeb','#fef3c7','#fde68a','#fcd34d','#fbbf24','#f59e0b','#d97706','#b45309','#92400e','#78350f','#451a03'],
+      red:     ['#fef2f2','#fee2e2','#fecaca','#fca5a5','#f87171','#ef4444','#dc2626','#b91c1c','#991b1b','#7f1d1d','#450a0a'],
+      pink:    ['#fdf2f8','#fce7f3','#fbcfe8','#f9a8d4','#f472b6','#ec4899','#db2777','#be185d','#9d174d','#831843','#500724']
+    };
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
+    let lightVars = '--white:255 255 255;', darkVars = '--white:21 21 19;';
+    for (const [name, hexes] of Object.entries(palettes)) {
+      shades.forEach((s, i) => {
+        lightVars += `--${name}-${s}:${rgb(hexes[i])};`;
+        darkVars += `--${name}-${s}:${rgb(hexes[10 - i])};`;
+      });
+    }
+    const themeStyle = document.createElement('style');
+    themeStyle.textContent = `:root{${lightVars}} html.dark{${darkVars}color-scheme:dark}`;
+    document.head.appendChild(themeStyle);
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+
+    const scale = name => Object.fromEntries(shades.map(s => [s, `rgb(var(--${name}-${s}) / <alpha-value>)`]));
+    const accent = scale('accent'), neutral = scale('neutral');
+
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             serif: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif']
           },
-          colors: { brand: accent, blue: accent, indigo: accent, purple: accent, violet: accent, slate: neutral, gray: neutral, orange: { ...accent } },
+          colors: { white: 'rgb(var(--white) / <alpha-value>)', brand: accent, blue: accent, indigo: accent, purple: accent, violet: accent, orange: accent, slate: neutral, gray: neutral, emerald: scale('emerald'), amber: scale('amber'), red: scale('red'), pink: scale('pink') },
           fontWeight: { extrabold: '650', black: '700' },
           boxShadow: {
             sm: '0 1px 2px rgba(23,23,20,.04)',
@@ -80,6 +108,10 @@
         </nav>
 
         <div class="hidden md:flex items-center gap-2">
+          <button onclick="toggleTheme()" class="w-9 h-9 grid place-items-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
           <button onclick="triggerLiveScholarshipSync()" id="nav-sync-btn" class="w-9 h-9 grid place-items-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Sync latest schemes" aria-label="Sync latest schemes">
             <i data-lucide="refresh-cw" class="w-4 h-4" id="nav-sync-icon"></i>
           </button>
@@ -89,9 +121,15 @@
           </a>
         </div>
 
-        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100" aria-label="Open menu">
+        <div class="md:hidden flex items-center gap-1">
+        <button onclick="toggleTheme()" class="p-2 rounded-md text-slate-600 hover:bg-slate-100" aria-label="Toggle dark mode">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+        <button id="mobile-menu-btn" class=" p-2 rounded-md text-slate-600 hover:bg-slate-100" aria-label="Open menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
+        </div>
 
       </div>
     </div>
@@ -156,8 +194,11 @@
       </div>
     </div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-2 text-xs">
-      <p>&copy; 2026 ScholarFinder. MIT licensed.</p>
-      <p>Funded by institutional &amp; CSR partners, never by students.</p>
+      <p>&copy; 2026 ScholarFinder. MIT licensed. Built by <a href="https://saurabh1616.is-a.dev" target="_blank" rel="noopener" class="text-slate-900 hover:underline underline-offset-4">Saurabh Rajpoot</a>.</p>
+      <div class="flex items-center gap-4">
+        <a href="https://saurabh1616.is-a.dev" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-slate-900 transition"><i data-lucide="globe" class="w-3.5 h-3.5"></i>Portfolio</a>
+        <a href="https://github.com/Saurabh1616" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-slate-900 transition"><i data-lucide="github" class="w-3.5 h-3.5"></i>GitHub</a>
+      </div>
     </div>
   </footer>
 
@@ -167,6 +208,11 @@
   <!-- Shared App JS -->
   <script>
     lucide.createIcons();
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
 
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
