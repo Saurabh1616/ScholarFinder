@@ -162,6 +162,29 @@ def about_page():
 
 
 # -------------------------------------------------------------
+# SEARCH ENGINE & AI CRAWLER FILES
+# -------------------------------------------------------------
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {app.config['SITE_URL']}/sitemap.xml\n"
+    return Response(body, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    paths = [url_for(name) for name in ("index", "match_page", "partners_page", "about_page")]
+    paths += [url_for("scholarship_detail", scholarship_id=s.id) for s in get_all_scholarships()]
+    return Response(render_template("sitemap.xml", paths=paths), mimetype="application/xml")
+
+
+@app.route("/llms.txt")
+def llms_txt():
+    body = render_template("llms.txt", scholarships=get_all_scholarships())
+    return Response(body, mimetype="text/plain")
+
+
+# -------------------------------------------------------------
 # RESTFUL JSON API ROUTES
 # -------------------------------------------------------------
 

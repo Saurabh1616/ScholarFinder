@@ -1,0 +1,17 @@
+# ScholarFinder India
+
+> Free search and matching for scholarships open to Indian students: central government (NSP), state portals and corporate CSR schemes.
+
+## Pages
+
+- [Browse]({{ config.SITE_URL }}/): search and filter every scholarship
+- [Match]({{ config.SITE_URL }}/match): enter a profile and see which ones fit
+- [About]({{ config.SITE_URL }}/about)
+- [All scholarships (JSON)]({{ config.SITE_URL }}/api/export/scholarships)
+
+## Scholarships
+{% for s in scholarships %}
+- [{{ s.title }}]({{ config.SITE_URL }}{{ url_for('scholarship_detail', scholarship_id=s.id) }}): {{ s.provider }}, {{ s.amount_display }}, deadline {{ s.deadline }}
+{%- endfor %}
+
+Deadlines and amounts change. Confirm on the official portal before applying.
